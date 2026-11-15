@@ -1,42 +1,76 @@
 # PlantPal 后端
 
-Django 5.2.18 + Django REST Framework 3.18.3 + SQLite，使用 Python 3.11。实际位置为 `D:\GitHub\plantpal\backend`。完整安装、环境变量、功能限制及迁移验证记录见[根目录 README](../README.md)。
+Django 5.2.18 + Django REST Framework 3.18.3 + SQLite，使用 Python 3.11。目录为仓库下的 `backend/`，支持 macOS 与 Windows。完整安装、环境变量、功能限制和数据维护见[根目录 README](../README.md)。
 
-## 数据库状态
+## macOS 首次安装
 
-已通过 Django ORM 接入 SQLite，默认文件为 `backend/db.sqlite3`，配置见 [`config/settings.py`](config/settings.py) 的 `DATABASES`；`DJANGO_DB_NAME` 可覆盖文件路径。用户、品种、个人盆栽、养护记录、代管授权、好友、帖子、点赞、提醒和反馈均持久化到数据库，无需另外安装数据库服务。
+从仓库根目录执行一键配置：
 
-2026-10-23 已确认：10 张业务表齐全、6 个品种已初始化、全部迁移（含封面字段）已应用、模型与迁移一致，SQLite 完整性及外键检查通过，30 项后端测试通过。添加字段前已备份数据库，迁移后原有业务记录保持一致。
-
-业务表清单、实际数据库路径查询、完整性检查及备份恢复说明见[数据库文档](../README.md#数据库已接入-sqlite)。初次安装执行下方 `migrate` 和 `seed_plants`；已有数据库更新代码后执行 `migrate`，保留已有文件。
-
-## 首次运行（PowerShell）
-
-```powershell
-Set-Location 'D:\GitHub\plantpal'
-Set-Location .\backend
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-lock.txt
-if (!(Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
-python -c "from dotenv import dotenv_values, set_key; from django.core.management.utils import get_random_secret_key; set_key('.env', 'DJANGO_SECRET_KEY', get_random_secret_key()) if not dotenv_values('.env').get('DJANGO_SECRET_KEY') else None"
-python manage.py migrate
-python manage.py seed_plants
-# 可选：交互创建自己的管理员
-python manage.py createsuperuser
-python manage.py runserver 127.0.0.1:8000
+```sh
+cd ~/Documents/GitHub/plantpal
+pnpm setup:macos
 ```
 
-已有可用 `.venv` 时跳过创建。激活受执行策略限制时，将 `python` 换成 `.\.venv\Scripts\python.exe`。实际 `.env` 不提交，已有密钥应保留；`DJANGO_DB_NAME` 默认相对 backend 目录解析为 `db.sqlite3`，不随当前终端目录变化。不要删除现有数据库。
+脚本下载项目专用 Python 3.11，创建 `backend/.venv`，安装锁定依赖，创建缺失的 `.env`、生成缺失密钥，并执行迁移和品种初始化。系统 Python 3.9 只用于安装引导工具，不运行 Django。已有非空密钥、配置和业务数据会保留；不创建管理员。
 
-下次启动只需在仓库根目录执行：
+已有自己安装的 Python 3.11 时，可以手动安装后端：
 
-```powershell
-Set-Location 'D:\GitHub\plantpal'
+```sh
+# 仓库根目录；仅在 .venv 不存在时创建
+python3.11 -m venv backend/.venv
+backend/.venv/bin/python -m pip install -r backend/requirements-lock.txt
+pnpm init:backend
+```
+
+Windows 使用 `py -3.11 -m venv backend/.venv` 和 `.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements-lock.txt`，随后同样执行 `pnpm init:backend`。跨系统或移动目录后重建环境，不复用 Windows 的虚拟环境；保留 `.env`、数据库和 `media/`。
+
+## 启动与管理
+
+以下命令均在仓库根目录执行，macOS / Windows 相同，无需激活环境：
+
+```sh
 pnpm dev:backend
+# 可选：另开终端，交互创建自己的管理员
+pnpm backend createsuperuser
 ```
 
-API：http://127.0.0.1:8000/api/species/；Admin：http://127.0.0.1:8000/admin/。前端通过 Vite 的 `/api` 同源代理访问。管理员需自行交互创建，本次迁移未创建管理员。
+API：http://127.0.0.1:8000/api/species/；Admin：http://127.0.0.1:8000/admin/。前端通过 Vite 的 `/api` 同源代理访问，另一个终端运行 `pnpm dev`。按 `Ctrl+C` 停止，下次只需重新启动。
+
+`pnpm backend` 将参数传给 Django `manage.py`，自动选择 macOS 的 `.venv/bin/python` 或 Windows 的 `.venv/Scripts/python.exe`，并固定工作目录为 backend。
+
+## Django 管理员登录
+
+当前 Mac 上手动创建的**本地开发管理员**：
+
+| 项目 | 信息 |
+| --- | --- |
+| 登录地址 | http://127.0.0.1:8000/admin/ |
+| 用户名 | `admin` |
+| 密码 | `123456` |
+
+登录步骤：
+
+1. 在项目根目录执行 `pnpm dev:backend`，保持终端运行；服务已启动时无需重复执行。
+2. 浏览器打开 http://127.0.0.1:8000/admin/。
+3. 输入上述账号密码，点击 **Log in**。进入 **Users** 管理用户，或选择植物、论坛等数据表。
+
+只打开后台无需启动 Vite。上述账号不是项目自动生成的默认账号，更换数据库后使用该数据库中的实际管理员。普通前端账户不会自动拥有后台权限。
+
+如尚未创建管理员，在项目根目录执行 `pnpm backend createsuperuser`；如已有 admin 但忘记密码，执行 `pnpm backend changepassword admin`，按提示输入新密码。终端不会显示密码字符。
+
+完整启动说明和数据库迁移区别见[根目录后台文档](../README.md#django-管理后台)。Windows 旧账号需要迁移旧数据库才会显示，执行 `migrate` 不会自动导入旧账号。
+
+## 数据库与配置
+
+用户、品种、个人盆栽、养护记录、授权、好友、帖子、点赞、提醒和反馈通过 Django ORM 持久化到 SQLite，无需独立数据库服务。
+
+- 默认数据库：`backend/db.sqlite3`；配置见 [`config/settings.py`](config/settings.py)。
+- `backend/.env` 的 `DJANGO_DB_NAME` 可覆盖路径，相对路径以 backend 为基准；复制 Windows 配置后应去掉旧盘符路径。
+- `pnpm init:backend` 自动创建缺失配置并初始化数据库；已有数据库更新代码后执行 `pnpm backend migrate`，不要删除数据库。
+- `.env` 不提交，已有 `DJANGO_SECRET_KEY` 保持稳定；进程环境变量优先于文件。
+- 备份与恢复时停止服务，将实际数据库、`media/` 和单独保管的 `.env` 一起保留。仅克隆 Git 不包含旧机器的本地数据。
+
+业务表、实际路径查询、完整性检查及恢复步骤见[数据库文档](../README.md#数据库已接入-sqlite)。
 
 ## 文件职责
 
@@ -52,16 +86,27 @@ API：http://127.0.0.1:8000/api/species/；Admin：http://127.0.0.1:8000/admin/�
 
 盆栽创建/编辑接口支持 multipart 的 `cover` 图片字段，JSON `cover: null` 可移除。Pillow 13.0.0 校验 JPG/PNG/WebP（最大 5 MB、2500 万像素），统一方向、去除元数据并保存为最长边不超过 2000 像素的 JPEG。文件保存在 `media/plant-covers/`，备份时需与数据库一起保存。`GET /api/plants/{id}/cover/` 检查主人/有效代管权限，不公开媒体目录；更换、移除或删除盆栽后清理旧封面。
 
-## 检查与测试（在 backend 目录）
+## 检查与测试
 
-```powershell
-.\.venv\Scripts\python.exe manage.py check
-.\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run
-.\.venv\Scripts\python.exe manage.py migrate --check
-.\.venv\Scripts\python.exe manage.py test accounts plants community --verbosity 2
-.\.venv\Scripts\python.exe -m pip check
+在仓库根目录执行：
+
+```sh
+pnpm check:backend
+pnpm backend makemigrations --check --dry-run
+pnpm backend migrate --check
+pnpm test:backend --verbosity 2
 ```
 
-测试使用独立测试数据库和临时媒体目录。目前共 30 项测试，包含封面上传、格式/大小限制、读取与修改权限、撤权、文件清理、检查时间与时区、注册确认密码。
+macOS 依赖检查：
+
+```sh
+backend/.venv/bin/python -m pip check
+```
+
+也可在 backend 目录直接用 `.venv/bin/python manage.py <命令>`；Windows 则使用 `.venv\Scripts\python.exe`。
+
+测试使用独立测试数据库和临时媒体目录，覆盖账户、植物、养护、授权、封面上传及格式/大小限制、读取与修改权限、撤权、文件清理、检查时间与时区、注册确认密码。
+
+2026-11-15 在 macOS arm64 / Python 3.11.18 上通过全部 30 项测试、迁移与依赖检查，以及实际 HTTP 会话和植物持久化验证；完整环境见[根目录验证记录](../README.md#macos-验证记录2026-11-15)。
 
 当前支持植物封面上传，尚未接入自动图片识别、邮件/短信、后台推送或生产部署配置。虚拟环境、实际环境变量、数据库、用户文件和迁移备份不提交 Git。

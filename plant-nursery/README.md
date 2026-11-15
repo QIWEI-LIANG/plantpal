@@ -1,41 +1,52 @@
 # PlantPal 前端
 
-React 19 + Vite 8，使用 JavaScript / JSX，保留中英文和响应式界面。实际位置为 `D:\GitHub\plantpal\plant-nursery`。完整 Windows 安装和后端配置见[根目录 README](../README.md)。
+React 19 + Vite 8，使用 JavaScript / JSX，保留中英文和响应式界面。目录为仓库下的 `plant-nursery/`。完整 macOS / Windows 环境配置见[根目录 README](../README.md)。
 
-## 安装与启动（PowerShell）
+## 安装与启动
 
-先按根目录说明配置并启动 Django，再启动前端：
+macOS 首次在仓库根目录执行 `pnpm setup:macos`，会一并安装前后端环境。已配置后端或使用 Windows 时，可以单独安装前端：
 
-```powershell
+```sh
 # 仓库根目录
-Set-Location 'D:\GitHub\plantpal'
 pnpm install --frozen-lockfile
 pnpm --dir plant-nursery install --frozen-lockfile
+```
+
+两个终端分别从仓库根目录运行：
+
+```sh
+# 终端 A
+pnpm dev:backend
+```
+
+```sh
+# 终端 B
 pnpm dev
 ```
 
-也可以在前端目录直接运行：
+也可在 `plant-nursery/` 前端目录使用相同命令：一个终端运行 `pnpm dev:backend`，另一个运行 `pnpm dev`。该目录也支持 `pnpm backend`、`pnpm check:backend` 和 `pnpm test:backend`；首次安装的 `pnpm setup:macos` 仍在仓库根目录执行。
 
-```powershell
-Set-Location 'D:\GitHub\plantpal'
-Set-Location .\plant-nursery
-pnpm install --frozen-lockfile
-pnpm dev
-```
+打开 http://127.0.0.1:5173/。Vite 将 `/api` 代理到 http://127.0.0.1:8000，前后端必须同时运行；统一使用 `127.0.0.1`，避免 Cookie 分离。无需前端 `.env`，不要混用 npm 锁文件。
 
-打开 http://127.0.0.1:5173/。Vite 将 `/api` 代理到 http://127.0.0.1:8000，前后端必须同时运行。无需前端 `.env`，不要混用 npm 锁文件。Node.js 与 pnpm 要求见 `package.json`。
+新数据库没有普通用户，首次请在前端点击“注册”。登录成功后，右上角会显示账户昵称，才能进入花园、植物、提醒、论坛和好友等页面；未登录时，这些菜单都显示登录表单。Windows 旧账户不会随 Git 克隆迁入，需要复制旧数据库及对应上传文件，详见根目录数据迁移说明。
 
-关闭时按 `Ctrl+C`。下次在仓库根目录执行 `pnpm dev:backend` 和 `pnpm dev`，分别占用两个终端，无需重新安装。
+要求 Node.js `^20.19.0 || ^22.13.0 || >=24`、pnpm `12.9.1`。在 Mac 本机按锁文件安装依赖，不要复制 Windows 的 `node_modules`，因为 Vite / Rolldown 包含平台原生组件。
 
-## 检查和构建（仓库根目录或前端目录）
+关闭时按 `Ctrl+C`，下次只需重新启动两个服务，无需安装或初始化。
 
-```powershell
+## 检查和构建
+
+仓库根目录或前端目录均可执行：
+
+```sh
 pnpm lint
 pnpm build
 pnpm preview
 ```
 
-预览访问 http://127.0.0.1:4173/，也需要 Django。lint/build 通过；2026-10-23 使用 Chrome 验证了注册确认密码、首页入口跳转、上传封面、修改时间、删除确认、提醒历史，以及桌面和手机尺寸下弹窗滚动时关闭按钮仍可见。临时浏览器验证工具及截图保存在忽略的 `.qa/` 中；项目尚未配置独立的前端测试脚本或完整页面回归。
+预览访问 http://127.0.0.1:4173/，也需要 Django；它不是生产部署方案。项目尚未配置独立的前端自动化测试脚本，lint/build 不代表所有页面都经过浏览器回归。`docs/preview-*.png` 为历史原型截图。
+
+2026-11-15 已在 macOS arm64 / Node.js 26.13.1 / pnpm 12.9.1 上通过冻结安装、lint、build，以及首页、模块加载与 `/api` 代理的 HTTP 检查，详见[根目录验证记录](../README.md#macos-验证记录2026-11-15)。
 
 ## 源码入口
 

@@ -24,6 +24,7 @@ uploads/
 *.pfx
 
 # Frontend / tooling
+.tools/
 node_modules/
 .pnpm-store/
 .npm/

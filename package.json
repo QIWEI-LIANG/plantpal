@@ -8,12 +8,15 @@
     "node": "^20.19.0 || ^22.13.0 || >=24"
   },
   "scripts": {
+    "setup:macos": "bash scripts/setup-macos.sh",
+    "init:backend": "node scripts/backend.cjs --init",
+    "backend": "node scripts/backend.cjs",
     "dev": "pnpm --dir plant-nursery dev",
     "build": "pnpm --dir plant-nursery build",
     "lint": "pnpm --dir plant-nursery lint",
     "preview": "pnpm --dir plant-nursery preview",
-    "dev:backend": ".\\backend\\.venv\\Scripts\\python.exe backend/manage.py runserver 127.0.0.1:8000",
-    "check:backend": ".\\backend\\.venv\\Scripts\\python.exe backend/manage.py check",
-    "test:backend": ".\\backend\\.venv\\Scripts\\python.exe backend/manage.py test accounts plants community"
+    "dev:backend": "node scripts/backend.cjs runserver 127.0.0.1:8000",
+    "check:backend": "node scripts/backend.cjs check",
+    "test:backend": "node scripts/backend.cjs test accounts plants community"
   }
 }

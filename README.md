@@ -2,7 +2,222 @@
 
 React + Vite 前端、Django REST Framework 后端的本地全栈项目。业务数据保存在 SQLite；认证使用 Django Session + CSRF，localStorage 只保存界面语言。
 
-仓库根目录：`D:\GitHub\plantpal`。前端：`plant-nursery/`。后端：`backend/`。根目录 pnpm 脚本负责转发启动和检查命令，现有 Git 历史保留。
+支持 macOS（Apple Silicon / Intel）与 Windows。前端位于 `plant-nursery/`，后端位于 `backend/`。根目录启动命令自动选择当前系统的虚拟环境 Python，无需激活环境，也不依赖 Windows 盘符。
+
+## macOS 快速开始
+
+在终端（默认 zsh）中进入仓库。当前 Mac 的 Node.js 和 pnpm 已安装；首次配置执行：
+
+```sh
+cd ~/Documents/GitHub/plantpal
+pnpm setup:macos
+```
+
+安装脚本会下载项目专用 Python 3.11，创建 `backend/.venv`，按现有锁文件安装前后端依赖，创建 `backend/.env` 并生成随机密钥，执行数据库迁移并补充 6 个共享品种。下载的 Python、uv 和缓存都保存在忽略的 `.tools/` 下；不会修改系统 Python 或 shell 配置，无需 Homebrew。Python 下载机制见 [uv 官方说明](https://docs.astral.sh/uv/guides/install-python/)。
+
+脚本可重复执行：保留已有非空密钥、环境配置、数据库和用户数据；`seed_plants` 只补充缺失品种，不覆盖已有指南。已有 Windows 虚拟环境或失效环境时，脚本会停止并提示先重命名备份，避免覆盖。管理员账户需自行创建。
+
+安装后，打开两个终端，分别进入仓库并运行：
+
+```sh
+# 终端 A：后端
+cd ~/Documents/GitHub/plantpal
+pnpm dev:backend
+```
+
+```sh
+# 终端 B：前端
+cd ~/Documents/GitHub/plantpal
+pnpm dev
+```
+
+打开 **http://127.0.0.1:5173/**。API 品种列表为 http://127.0.0.1:8000/api/species/，管理后台为 http://127.0.0.1:8000/admin/。两个终端分别按 `Ctrl+C` 停止；下次只需重复上述启动命令，无需再次安装或初始化。
+
+**首次使用新数据库时，请先点击前端的“注册”创建账户，再访问我的花园、我的植物、养护提醒、论坛、站内提醒和好友。** 未登录时，这些菜单都会显示同一个登录表单。仅从 Git 克隆项目不会包含 Windows 的账户、植物或论坛数据；旧账户需要随旧数据库一起迁移，不能直接在新数据库中登录。注册普通账户即可使用前端，不必创建管理员。
+
+如果已经进入 `plant-nursery/` 前端目录，也可以直接运行 `pnpm dev:backend` 和 `pnpm dev`，分别占用两个终端；无需先切回根目录。首次安装命令 `pnpm setup:macos` 仍需在根目录运行。
+
+Vite 将 `/api` 同源代理到 Django，前后端必须同时运行。统一使用 `127.0.0.1`，避免与 `localhost` 混用导致 Cookie 分离；无需前端 `.env` 或额外 CORS 配置。
+
+### 新 Mac 的前置工具
+
+- Node.js：要求 `^20.19.0 || ^22.13.0 || >=24`，可从 [Node.js 官网](https://nodejs.org/) 安装 Node 24 或更新的兼容版本。
+- pnpm：固定为 `12.9.1`。已安装时无需重复安装。没有时可安装到用户目录：
+
+  ```sh
+  npm install --global --prefix "$HOME/.local" pnpm@12.9.1
+  export PATH="$HOME/.local/bin:$PATH"
+  ```
+
+  如需新终端也能使用，将上面的 `export PATH=...` 加入 `~/.zshrc`。
+- `python3`：仅用于引导 uv；系统 Python 3.9 可以完成这一步，实际 Django 使用独立的 Python 3.11。若系统提示缺少命令行开发工具，执行 `xcode-select --install` 并完成安装。
+- 首次安装需要访问 PyPI、npm registry 和 GitHub（Python 下载源）。依赖目录和虚拟环境需在 Mac 上重建，不能直接复用 Windows 的 `node_modules` 或 `.venv`。
+
+### 已有 Python 3.11 时手动安装
+
+也可以跳过一键脚本，使用自己安装的 Python 3.11：
+
+```sh
+# 仓库根目录；仅在 .venv 不存在时创建
+python3.11 -m venv backend/.venv
+backend/.venv/bin/python -m pip install -r backend/requirements-lock.txt
+pnpm install --frozen-lockfile
+pnpm --dir plant-nursery install --frozen-lockfile
+pnpm init:backend
+```
+
+移动仓库后需重新创建虚拟环境；若使用一键脚本，也需要重建项目内 `.tools/uv`（依赖原路径）。先保留或重命名旧环境，再执行安装。`.env`、SQLite 数据库和 `backend/media/` 应保留。
+
+## Django 管理后台
+
+管理后台用于查看和管理当前数据库中的用户、植物品种、个人盆栽、养护记录、授权、好友、论坛、站内提醒和反馈。
+
+### 当前 Mac 的本地开发管理员
+
+| 项目 | 信息 |
+| --- | --- |
+| 后台地址 | http://127.0.0.1:8000/admin/ |
+| 用户名 | `admin` |
+| 密码 | `123456` |
+
+以上是当前 Mac 上手动创建的本地开发账号，不是安装脚本自动生成的默认账号。重新初始化空数据库或更换数据库后，应以该数据库中实际存在的管理员账号为准。
+
+### 如何登录
+
+1. 打开终端，在项目根目录启动 Django：
+
+   ```sh
+   cd ~/Documents/GitHub/plantpal
+   pnpm dev:backend
+   ```
+
+   保持终端运行；如果后端已启动，无需再启动一次。在 `plant-nursery/` 目录也可执行 `pnpm dev:backend`。
+
+2. 在浏览器打开 http://127.0.0.1:8000/admin/，输入上表中的用户名和密码，点击 **Log in**。
+3. 登录后进入 **Users** 查看或管理账户，也可进入其他数据表管理植物及业务记录。只访问后台时，启动 Django 即可；访问前端 http://127.0.0.1:5173/ 时还需在另一个终端运行 `pnpm dev`。
+
+普通前端注册账户不会自动获得后台权限；后台账户需要处于启用状态并具有 staff 权限。`createsuperuser` 创建的管理员具备这些权限。
+
+### 首次创建管理员或忘记密码
+
+以下命令在项目根目录执行，并按终端提示操作：
+
+```sh
+# 仅在目标管理员尚不存在时创建
+pnpm backend createsuperuser
+
+# admin 已存在但忘记密码时，交互设置新密码
+pnpm backend changepassword admin
+```
+
+终端输入密码时不会显示字符。修改密码后，请同步更新自己的本地账号记录。
+
+后台只显示当前配置数据库中的账户。Windows 的旧账号不会随 Git 克隆迁入；需要恢复旧数据库才能继续使用。`pnpm backend migrate` 只更新表结构；输出 `No migrations to apply` 表示结构已是最新，不会自动导入 Windows 的账号或数据。
+
+## 技术栈与目录
+
+- 前端：React 19、Vite 8、JavaScript / JSX；使用 pnpm 和现有 `pnpm-lock.yaml`，不要混用 npm 生成另一份项目锁文件。
+- 后端：Python 3.11、Django 5.2.18、Django REST Framework 3.18.3、python-dotenv 1.2.4、Pillow 13.0.0。`requirements.txt` 固定直接依赖，`requirements-lock.txt` 同时固定间接依赖，安装使用后者。
+- 数据库：Python 内置 SQLite 驱动，无需另外安装 MySQL、PostgreSQL 或数据库服务。
+
+```text
+plantpal/
+├── package.json                # 跨平台启动、检查和构建入口
+├── pnpm-lock.yaml              # 根目录锁文件
+├── .python-version             # 后端使用 Python 3.11
+├── scripts/
+│   ├── setup-macos.sh          # macOS 环境安装
+│   ├── backend.cjs             # 按系统选择虚拟环境 Python
+│   └── init-backend.py         # 保留配置，生成缺失密钥，迁移和初始化品种
+├── .tools/                     # 本地 Python、uv、下载缓存，不提交
+├── backend/
+│   ├── manage.py / .env.example
+│   ├── requirements.txt / requirements-lock.txt
+│   ├── config/                 # 环境、数据库、路由、分页与错误格式
+│   ├── accounts/               # 账户、Session、CSRF 与测试
+│   ├── plants/                 # 品种、盆栽、养护、授权、封面与测试
+│   ├── community/              # 好友、论坛、提醒与反馈
+│   ├── .venv/                  # 当前系统专用虚拟环境，不提交
+│   ├── db.sqlite3              # 默认数据库，不提交
+│   └── media/                  # 用户封面，不提交
+└── plant-nursery/
+    ├── package.json / pnpm-lock.yaml
+    ├── vite.config.js          # 开发与预览的 /api 代理
+    ├── public/ / docs/         # 静态文件 / 历史原型截图
+    └── src/
+        ├── pages/              # 页面；首页从 HomePage.jsx 开始修改
+        ├── components/         # 布局、表单、弹窗、详情与授权
+        ├── services/api.js     # fetch、Session Cookie、CSRF 与超时
+        ├── hooks/ / data/ / styles/
+        └── App.jsx / main.jsx
+```
+
+## 环境变量
+
+`backend/.env` 由 python-dotenv 加载，进程环境变量优先；真实配置不提交 Git。`pnpm init:backend` 会从 `.env.example` 创建缺失文件，并只为缺失或空的密钥生成随机值。
+
+| 变量 | 用途 |
+| --- | --- |
+| `DJANGO_SECRET_KEY` | 必填，首次生成后保持稳定，不提交 Git |
+| `DJANGO_DEBUG` | 本地 HTTP 开发使用 `True`，也影响 Cookie Secure 设置 |
+| `DJANGO_ALLOWED_HOSTS` | 默认 `127.0.0.1,localhost` |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | 开发端口 5173、预览端口 4173 的 Origin，逗号分隔 |
+| `DJANGO_DB_NAME` | 默认 `db.sqlite3`，相对路径以 `backend/` 为基准，也支持当前系统绝对路径 |
+
+若从 Windows 复制 `.env`，将 `DJANGO_DB_NAME=D:\...` 这类旧绝对路径改为 `db.sqlite3` 或 Mac 上的实际路径，再执行初始化。需要保留旧业务数据时，从 Windows 复制实际 SQLite 文件和对应 `media/`，保留原密钥；仅克隆 Git 仓库不会带回这些被忽略的本地文件。
+
+## 常用命令与检查
+
+以下命令在仓库根目录执行，macOS / Windows 相同：
+
+```sh
+pnpm dev:backend                 # Django，127.0.0.1:8000
+pnpm dev                         # Vite，127.0.0.1:5173
+pnpm check:backend
+pnpm test:backend
+pnpm backend makemigrations --check --dry-run
+pnpm backend migrate --check
+pnpm lint
+pnpm build
+pnpm preview                     # 构建预览，127.0.0.1:4173，仍需 Django
+```
+
+`pnpm backend` 可转发任意 Django 管理命令，例如：
+
+```sh
+pnpm backend createsuperuser     # 可选：交互创建自己的管理员
+pnpm backend migrate            # 更新代码后应用已有迁移
+pnpm backend seed_plants         # 只补充缺失品种
+```
+
+macOS 后端依赖检查：`backend/.venv/bin/python -m pip check`；Windows 使用 `backend\.venv\Scripts\python.exe -m pip check`。Django 测试使用独立测试数据库。前端目前没有独立自动化测试脚本，以 lint、build 和启动联通检查为主。预览不是生产部署方案。
+
+## Windows PowerShell 安装
+
+安装 Python 3.11、符合要求的 Node.js 和 pnpm 12.9.1 后，在仓库根目录执行：
+
+```powershell
+# 仅在没有可用 .venv 时创建
+py -3.11 -m venv backend/.venv
+.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements-lock.txt
+pnpm install --frozen-lockfile
+pnpm --dir plant-nursery install --frozen-lockfile
+pnpm init:backend
+```
+
+之后与 macOS 一样，在两个终端运行 `pnpm dev:backend` 和 `pnpm dev`。启动脚本自动选择 Windows 的 `Scripts/python.exe` 或 macOS 的 `bin/python`，不需要修改 PowerShell 执行策略。跨系统迁移时重建虚拟环境与前端依赖，保留配置、数据库和上传文件。
+
+## macOS 验证记录（2026-11-15）
+
+实机环境：macOS 27.0 / Apple Silicon arm64、Python 3.11.18、Node.js 26.13.1、pnpm 12.9.1。沿用原有前后端依赖版本和锁文件。
+
+- 前端冻结安装、lint、生产构建通过；Django 系统检查、迁移一致性、已应用迁移检查、全部 30 项测试和 pip 依赖检查通过。
+- 实际 HTTP 验证首页与前端模块、品种 API、Vite `/api` 代理、CSRF、注册、登录/退出、创建植物及重新登录后读取；临时测试账户、植物和会话已清理。
+- 补充使用 Safari 实际登录并逐一切换我的花园、我的植物、养护提醒、养护论坛、站内提醒和我的好友，六个页面正常显示，刷新后会话保留；临时账户已退出并清理。
+- 重复初始化保留 `.env` 内容及已有品种；启动器验证了含空格的路径、独立工作目录和缺失环境提示。
+- SQLite 完整性和外键检查通过，6 个共享品种已初始化。本机首次配置前没有旧数据库或 `.env`；Windows 的历史业务数据需要另行复制。
+
+本次实机验证使用 Apple Silicon；Windows 和 Intel Mac 未进行本轮实机回归。
 
 ## 当前功能与限制
 
@@ -18,12 +233,7 @@ React + Vite 前端、Django REST Framework 后端的本地全栈项目。业务
 
 ## 数据库：已接入 SQLite
 
-项目已有完整的数据库持久化实现，无需新增数据库。前端通过 `/api` 调用 Django，后端通过 ORM 读写 SQLite；刷新页面或重启服务后，已保存的业务数据仍然保留。浏览器 localStorage 只保存语言偏好。
-
-- 配置位置：[`backend/config/settings.py`](backend/config/settings.py) 中的 `DATABASES`。
-- 默认文件：`backend/db.sqlite3`；可通过 `backend/.env` 的 `DJANGO_DB_NAME` 修改，相对路径以 `backend/` 为基准。
-- 初始化方式：`migrate` 创建表，`seed_plants` 补充 6 个共享品种；完整命令见下文“首次安装”。无需安装 MySQL、PostgreSQL 或独立 SQLite 服务。
-- 版本管理：提交模型、迁移文件及品种种子数据；实际数据库文件和 `.env` 已由 `.gitignore` 排除。
+前端通过 `/api` 调用 Django，后端通过 ORM 读写 SQLite。刷新页面或重启后，业务数据仍然保留。配置位于 [`backend/config/settings.py`](backend/config/settings.py) 的 `DATABASES`；默认文件为 `backend/db.sqlite3`。提交模型、迁移与种子数据，不提交实际数据库。
 
 ### 业务表与用途
 
@@ -44,185 +254,20 @@ Django 另建 Session、权限、管理日志和迁移记录等系统表。盆�
 
 ### 检查与日常维护
 
-以下命令在仓库根目录执行，使用已安装依赖的后端虚拟环境：
+以下命令在仓库根目录执行：
 
-```powershell
+```sh
 # 显示当前配置实际使用的数据库路径
-.\backend\.venv\Scripts\python.exe backend/manage.py shell -c "from django.conf import settings; print(settings.DATABASES['default']['NAME'])"
-# [X] 表示迁移已应用；migrate --check 无输出且退出码为 0 表示无待应用迁移
-.\backend\.venv\Scripts\python.exe backend/manage.py showmigrations
-.\backend\.venv\Scripts\python.exe backend/manage.py migrate --check
-# SQLite 完整性检查应返回 [('ok',)]；外键检查应返回 []
-.\backend\.venv\Scripts\python.exe backend/manage.py shell -c "from django.db import connection; c = connection.cursor(); c.execute('PRAGMA integrity_check'); print(c.fetchall()); c.execute('PRAGMA foreign_key_check'); print(c.fetchall())"
+pnpm backend shell -c "from django.conf import settings; print(settings.DATABASES['default']['NAME'])"
+pnpm backend showmigrations
+pnpm backend migrate --check
+# 完整性检查应返回 [('ok',)]；外键检查应返回 []
+pnpm backend shell -c "from django.db import connection; c = connection.cursor(); c.execute('PRAGMA integrity_check'); print(c.fetchall()); c.execute('PRAGMA foreign_key_check'); print(c.fetchall())"
 ```
 
-模型变更后，先执行 `makemigrations` 生成并提交迁移，再执行 `migrate` 更新数据库。更新代码后先检查并应用仓库已有迁移，不要删除数据库重建。`seed_plants` 可重复运行，不覆盖已有品种编辑。
+模型变更后先执行 `pnpm backend makemigrations` 并提交迁移，再执行 `pnpm backend migrate`。更新代码后应用已有迁移，不要删除数据库重建。已有品种指南通过 Django Admin 修改，`seed_plants` 不覆盖。
 
-备份时先停止 Django 及其他访问该数据库的进程，再将**实际配置路径**下的 SQLite 文件及 `backend/media/` 封面目录一起复制到仓库外的备份目录。恢复前同样停止相关进程并备份当前数据，再恢复数据库及对应封面文件，执行 `migrate` 和上述完整性检查。`.env` 单独保管，保持 `DJANGO_SECRET_KEY` 稳定。
-
-2026-10-23 检查结果：本地 `backend/db.sqlite3` 存在，以上 10 张业务表齐全，包含 6 个品种；全部迁移（含 `plants.0002_userplant_cover`）已应用，模型与迁移一致，SQLite 完整性检查为 `ok`，无外键违规，30 项后端测试通过。添加封面字段前已备份数据库，并核对原有业务记录保持一致。
-
-## 技术栈与目录
-
-本次验证环境：Windows PowerShell、Python 3.11.6、Node.js 24.10.0、pnpm 12.9.1。现有锁文件解析为 React/React DOM 19.3.0、Vite 8.3.2；后端直接依赖固定为 Django 5.2.18、Django REST Framework 3.18.3、python-dotenv 1.2.4、Pillow 13.0.0。数据库使用 Python 内置 SQLite 驱动，无需另外安装数据库服务。
-
-Node 版本要求：`^20.19.0 || ^22.13.0 || >=24`。前端沿用 pnpm 和 `pnpm-lock.yaml`；不要混用 npm 生成另一份锁文件。后端 `requirements.txt` 固定直接依赖，`requirements-lock.txt` 同时固定间接依赖，安装时使用后者。
-
-```text
-D:\GitHub\plantpal\
-├── .git/                       # 现有仓库历史
-├── .gitattributes              # 文本 LF 与图片二进制规则
-├── .gitignore                  # 排除依赖、环境、数据库和用户文件
-├── package.json                # 根目录启动、检查和构建入口
-├── pnpm-lock.yaml              # 根目录工具锁文件
-├── README.md
-├── backend/
-│   ├── manage.py               # Django 管理入口
-│   ├── .env.example            # 可提交的环境变量模板
-│   ├── requirements.txt / requirements-lock.txt
-│   ├── config/                 # 环境变量、数据库、路由、分页和错误格式
-│   ├── accounts/               # 自定义用户、Session、CSRF、账户接口与测试
-│   ├── plants/                 # 品种、盆栽、养护记录、授权与测试
-│   │   ├── migrations/         # 必须提交的数据库版本历史
-│   │   ├── seed_data.json      # 6 个品种的初始化数据
-│   │   └── management/commands/seed_plants.py
-│   ├── community/              # 好友、帖子、点赞、站内提醒、反馈与测试
-│   ├── media/                  # 用户上传的植物封面，不提交
-│   ├── .venv/                  # 本地重建的虚拟环境，不提交
-│   └── db.sqlite3              # 默认本地数据库，不提交
-└── plant-nursery/
-    ├── package.json / pnpm-lock.yaml
-    ├── vite.config.js          # /api 同源代理到 Django
-    ├── eslint.config.js / .prettierrc.json
-    ├── index.html / public/
-    ├── docs/                   # 原型截图，不代表当前功能验收结果
-    └── src/
-        ├── pages/              # 各页面；首页从 HomePage.jsx 开始修改
-        ├── components/         # 布局、表单、详情、养护、授权和分页
-        ├── services/api.js      # fetch、Cookie/CSRF、超时和错误处理
-        ├── hooks/              # 会话、请求、提交与植物状态
-        ├── data/               # 格式化与语言偏好存储
-        ├── styles/             # 原样式与 fullstack.css
-        └── App.jsx / main.jsx  # 页面状态和应用入口
-```
-
-`accounts`、`plants`、`community` 均包含初始 migration。数据库默认路径由 `config/settings.py` 相对后端目录解析，与终端当前目录无关。
-
-## 首次安装：Windows PowerShell
-
-先安装 Python 3.11、符合要求的 Node.js 和 pnpm 12.9.1。若没有 pnpm，可先执行 `npm install --global pnpm@12.9.1` 安装工具；项目依赖仍使用 pnpm 安装。
-
-### 终端 A：配置并启动后端
-
-```powershell
-# 从仓库根目录开始
-Set-Location 'D:\GitHub\plantpal'
-Set-Location .\backend
-
-# 以下命令均在 D:\GitHub\plantpal\backend 执行
-# 仅在没有可用 .venv 时创建；移动项目后请在新位置重建虚拟环境
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-lock.txt
-
-# 已有 .env 时保留，不覆盖已有密钥
-if (!(Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
-python -c "from dotenv import dotenv_values, set_key; from django.core.management.utils import get_random_secret_key; set_key('.env', 'DJANGO_SECRET_KEY', get_random_secret_key()) if not dotenv_values('.env').get('DJANGO_SECRET_KEY') else None"
-
-python manage.py migrate
-python manage.py seed_plants
-# 可选：需要访问管理后台时，交互创建你自己的管理员
-python manage.py createsuperuser
-python manage.py runserver 127.0.0.1:8000
-```
-
-若执行策略阻止 `Activate.ps1`，可跳过激活，把后续 `python` 替换为 `.\.venv\Scripts\python.exe`；无需更改系统执行策略。本次迁移已在新位置重建 `.venv` 并保留原 `.env` 与数据库，现有工作区可直接使用下面的重新启动命令。
-
-`seed_plants` 按唯一 slug 补充缺失的 6 个品种，可重复执行；不会覆盖管理后台修改过的指南，也不会创建用户、个人盆栽、好友或历史。修改数据库中已有指南请使用 Django Admin。
-
-环境变量在 `backend/.env` 配置，由 `python-dotenv` 加载；进程环境变量优先。模板 `backend/.env.example` 不含真实密钥：
-
-| 变量                            | 用途                                                              |
-| ------------------------------- | ----------------------------------------------------------------- |
-| `DJANGO_SECRET_KEY`           | 必填，首次生成后保持稳定，不提交 Git                              |
-| `DJANGO_DEBUG`                | 本地 HTTP 开发使用 `True`；也影响 Cookie Secure 设置            |
-| `DJANGO_ALLOWED_HOSTS`        | 默认 `127.0.0.1,localhost`                                      |
-| `DJANGO_CSRF_TRUSTED_ORIGINS` | 开发端口 5173、预览端口 4173 的 Origin，逗号分隔                  |
-| `DJANGO_DB_NAME`              | 默认 `db.sqlite3`，相对路径从 `backend/` 解析；也支持绝对路径 |
-
-保留现有数据库，更新模型后执行迁移；不要用删除数据库解决迁移问题。生产环境需要另外配置 HTTPS、静态文件和部署服务。
-
-### 终端 B：安装并启动前端
-
-```powershell
-# 以下命令均在仓库根目录 D:\GitHub\plantpal 执行
-Set-Location 'D:\GitHub\plantpal'
-pnpm install --frozen-lockfile
-pnpm --dir plant-nursery install --frozen-lockfile
-pnpm dev
-```
-
-- 前端：http://127.0.0.1:5173/
-- Django API / 品种：http://127.0.0.1:8000/api/species/
-- 管理后台：http://127.0.0.1:8000/admin/
-
-Vite 把 `/api` 代理到 `http://127.0.0.1:8000`；浏览器通过前端同源路径访问接口，Session Cookie 和 CSRF 随请求传递。前后端必须同时运行。统一使用 `127.0.0.1`，避免与 `localhost` 混用导致 Cookie 分离；不需要另外添加 CORS 库或前端 `.env`。
-
-## 关闭后，下次重新启动
-
-两个终端分别按 `Ctrl+C` 停止。重新启动无需再次安装、初始化品种或创建管理员。
-
-终端 A（后端，以下命令从仓库根目录开始，不依赖环境激活）：
-
-```powershell
-Set-Location 'D:\GitHub\plantpal'
-pnpm dev:backend
-```
-
-也可使用激活方式：
-
-```powershell
-Set-Location 'D:\GitHub\plantpal'
-Set-Location .\backend
-.\.venv\Scripts\Activate.ps1
-python manage.py runserver 127.0.0.1:8000
-```
-
-终端 B（前端）：
-
-```powershell
-Set-Location 'D:\GitHub\plantpal'
-pnpm dev
-```
-
-根目录后端 pnpm 脚本使用 Windows `.venv\Scripts\python.exe`，无需激活；其他平台应使用对应虚拟环境的 Python 直接运行 `backend/manage.py`。
-
-## 检查、测试和构建预览
-
-```powershell
-# 仓库根目录
-Set-Location 'D:\GitHub\plantpal'
-pnpm lint
-pnpm build
-pnpm check:backend
-pnpm test:backend
-
-# backend 目录；使用明确的虚拟环境 Python，不依赖激活
-Set-Location .\backend
-.\.venv\Scripts\python.exe manage.py check
-.\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run
-.\.venv\Scripts\python.exe manage.py migrate --check
-.\.venv\Scripts\python.exe manage.py test accounts plants community --verbosity 2
-.\.venv\Scripts\python.exe -m pip check
-```
-
-前端没有单独的自动化测试脚本，现有检查为 lint 和 build。Django 测试使用独立测试数据库。
-
-构建后，在仓库根目录执行 `pnpm preview`，访问 http://127.0.0.1:4173/；仍需启动 Django。当前预览配置也代理 `/api`，不是生产部署方案。
-
-此前工作区迁移已验证：两份 pnpm 锁文件的冻结安装、后端锁定依赖安装、前端 lint/build、Django check、模型与 migration 一致性、本地已应用迁移检查、pip check、原有 23 项后端测试。另在独立临时数据库执行了全部迁移和品种初始化，并验证前端 HTML、Vite API 代理、品种列表、CSRF/Session、注册/登录/退出、盆栽创建、养护记录及重新登录后的读取，以及 Admin 登录页。
-
-2026-10-23 的 `improve.md` 改进已验证前端 lint/build、30 项后端测试、迁移一致性及依赖检查。另使用 Chrome 自动验证注册密码确认、首页整卡跳转、上传封面创建植物、修改检查时间并持久化、桌面/手机尺寸下滚动弹窗仍可关闭、取消/确认删除及未来提醒和养护历史展示。测试数据已清理，现有用户和植物保留；未执行全部页面或生产部署回归，旧原型截图不作为这些检查的依据。
+备份时先停止 Django 及其他访问数据库的进程，将**实际配置路径**下的 SQLite 文件和 `backend/media/` 一起复制到仓库外。恢复前也应停止进程并备份当前数据，恢复数据库与对应封面，再执行迁移和完整性检查。`.env` 单独保管，保持 `DJANGO_SECRET_KEY` 稳定。
 
 ## 数据与权限说明
 
@@ -238,16 +283,20 @@ Set-Location .\backend
 
 ## 常见问题
 
-| 问题                            | 处理                                                                       |
-| ------------------------------- | -------------------------------------------------------------------------- |
-| 根目录安装后前端缺依赖          | 还需执行 `pnpm --dir plant-nursery install --frozen-lockfile`            |
-| 移动后 pip/虚拟环境仍引用旧位置 | 保留数据和 `.env`，根据 `requirements-lock.txt` 在新位置重建 `.venv` |
-| 缺少 Django / DRF               | 确认使用 `backend/.venv` 的 Python，并安装锁定依赖                       |
-| 缺少密钥                        | 按首次配置步骤填写 `.env`；不要公开真实配置                              |
-| 403 CSRF                        | 统一使用 `127.0.0.1:5173` 并刷新；写请求需 CSRF Cookie 和请求头          |
-| API 502 / 服务不可用            | 确认 Django 在 `127.0.0.1:8000` 运行                                     |
-| 数据库缺表                      | 在 backend 执行 `python manage.py migrate`，不要删除数据库               |
-| 品种列表为空                    | 在 backend 执行 `python manage.py seed_plants`                           |
-| 端口被占用                      | 先停止已有开发服务；Vite 启用 strictPort，不会自动换端口                   |
+| 问题 | 处理 |
+| --- | --- |
+| 系统 `python3` 显示 3.9 | 正常；运行 `pnpm setup:macos`，Django 使用独立的 `backend/.venv` |
+| 提示找不到虚拟环境 Python | 先安装环境；Windows 的 `.venv` 不能用于 Mac |
+| 移动项目后环境失效 | 备份并重命名 `backend/.venv` 与 `.tools/uv`，在新位置重新安装；保留 `.env`、数据库和 `media/` |
+| 提示缺少 pnpm | 安装固定版本，并将用户工具目录加入 PATH，见前置工具说明 |
+| Mac 报原生绑定 / 架构错误 | 不复用 Windows 的 `node_modules`；在本机按锁文件重新安装 |
+| 根目录安装后前端缺依赖 | 还需执行 `pnpm --dir plant-nursery install --frozen-lockfile` |
+| 缺少 Django / Pillow | 确认使用 `backend/.venv`，按后端锁文件安装依赖 |
+| 缺少密钥 | 执行 `pnpm init:backend`；不要公开真实 `.env` |
+| 数据库路径仍是 Windows 盘符 | 修改 `.env` 的 `DJANGO_DB_NAME`，迁移前核对实际文件位置 |
+| 403 CSRF | 统一使用 `127.0.0.1:5173` 并刷新，写请求需 CSRF Cookie 和请求头 |
+| API 502 / 服务不可用 | 确认 Django 在 `127.0.0.1:8000` 运行 |
+| 数据库缺表 / 品种列表为空 | 执行 `pnpm backend migrate` / `pnpm backend seed_plants` |
+| 端口被占用 | 停止已有服务；Vite 启用 strictPort，不自动换端口。macOS 可用 `lsof -nP -iTCP:5173 -sTCP:LISTEN` 查看进程 |
 
-源码、配置、依赖清单、锁文件、迁移和 `.env.example` 应提交。依赖目录、dist、虚拟环境、缓存、日志、真实环境文件、密钥、SQLite 和用户上传目录均忽略。迁移时保留的本地旧环境 `.venv.migrated-backup/`、旧 npm 锁和历史验收材料 `.qa/` 不上传。
+源码、配置、依赖清单、锁文件、迁移和 `.env.example` 应提交。`.tools/`、依赖目录、dist、虚拟环境、缓存、日志、真实环境配置、密钥、SQLite、用户上传和 `.qa/` 均由 Git 忽略。

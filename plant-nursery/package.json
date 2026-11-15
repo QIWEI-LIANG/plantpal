@@ -9,6 +9,10 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:backend": "node ../scripts/backend.cjs runserver 127.0.0.1:8000",
+    "backend": "node ../scripts/backend.cjs",
+    "check:backend": "node ../scripts/backend.cjs check",
+    "test:backend": "node ../scripts/backend.cjs test accounts plants community",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
