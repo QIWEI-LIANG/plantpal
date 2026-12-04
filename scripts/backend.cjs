@@ -4,19 +4,26 @@ const path = require('node:path')
 
 const root = path.resolve(__dirname, '..')
 const backend = path.join(root, 'backend')
+const args = process.argv.slice(2)
+if (args[0] === '--') args.shift()
+const recognition = args[0] === '--recognition'
+if (recognition) args.shift()
+const environment = recognition ? '.venv-recognition' : '.venv'
 const python = path.join(
   backend,
-  '.venv',
+  environment,
   ...(process.platform === 'win32' ? ['Scripts', 'python.exe'] : ['bin', 'python']),
 )
 
 if (!existsSync(python)) {
-  console.error('找不到 backend/.venv 的 Python。macOS 请先运行 pnpm setup:macos；其他系统见 README。')
+  console.error(
+    recognition
+      ? '找不到 backend/.venv-recognition 的 Python。请参阅 docs/phase9b_runtime_setup.md。'
+      : '找不到 backend/.venv 的 Python。macOS 请先运行 pnpm setup:macos；其他系统见 README。',
+  )
   process.exit(1)
 }
 
-const args = process.argv.slice(2)
-if (args[0] === '--') args.shift()
 const entry = args[0] === '--init'
   ? path.join(__dirname, 'init-backend.py')
   : path.join(backend, 'manage.py')

@@ -1,0 +1,40 @@
+{
+  "artifact_kind": "phase5c-formal-inference-v1",
+  "id": "timm/mobilenetv3_small_100.lamb_in1k",
+  "architecture": "mobilenetv3_small_100",
+  "version": "plantpal-indoor10-v0.1.0-phase5c-stage2-epoch5-7fd1bdc3ee66",
+  "checkpoint_sha256": "7fd1bdc3ee6609160c148d9a246e408904696302ab012510f1d5e23fd42ae81b",
+  "bytes": 6182904,
+  "precision": "float32",
+  "vocabulary_size": 10,
+  "species_sha256": "3f5b585ce2520b60f5953823e57b590e3834f7ccdeac94df994e356bf575d9a1",
+  "preprocessing": {
+    "profile": "plantpal_shared_224_v1",
+    "resize_short_edge": 256,
+    "crop_size": 224,
+    "interpolation": "bilinear",
+    "antialias": true,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "provenance": {
+    "training_stage": "stage2",
+    "training_epoch": 5,
+    "source_sidecar_sha256": "16e2c749cba266e1c8df2d75888b93674ba87405a2d3953444684368da8c9592",
+    "dataset_version": "V0.1.0",
+    "dataset_version_sha256": "fadd19331202a75988c9cbcf407d2201bc631382dcc8c45ba9651dfe15a4548a",
+    "frozen_class_map_sha256": "c016fbe0def6f364eb1e716a64f00904e84ecccad6eff75d3dc422302af2c3b5",
+    "training_configuration_sha256": "2683729bad1a6904e9f09518185106b90c194eff82e125f908b4a6eaef4bc416",
+    "dataset_configuration_sha256": "86d785c4c6261a5070d5b8a640c682c99942cc8a059cf71a570c58af4350a29f",
+    "initializer_revision": "76b303ec28c466e9df37f4745dfb7aef20ab87ae",
+    "initializer_sha256": "46d2c063b18125884c48937afa4c49e18128869e52e8db96df48bf0a4d7ff697"
+  }
+}

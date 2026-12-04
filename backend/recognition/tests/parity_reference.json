@@ -1,0 +1,35 @@
+{
+  "reference": "Recognition Lab image_transform validation pipeline and formal checkpoint loader",
+  "device": "cpu",
+  "cpu_threads": 2,
+  "fixture_sha256": "88b9cca96622f53a3947252e7756116e82f1b19885a8980c7116f17ec8360613",
+  "tensor_sha256": "7a70f422e3e51e39d1f640aba53d91c8b6d380fc69cdb5fd7acaa137f8ff6484",
+  "model": {
+    "id": "timm/mobilenetv3_small_100.lamb_in1k",
+    "version": "plantpal-indoor10-v0.1.0-phase5c-stage2-epoch5-7fd1bdc3ee66",
+    "checkpoint_sha256": "7fd1bdc3ee6609160c148d9a246e408904696302ab012510f1d5e23fd42ae81b"
+  },
+  "scores": [
+    0.5166034698486328,
+    0.011295776814222336,
+    0.009530733339488506,
+    0.01772831194102764,
+    0.0007760865846648812,
+    0.23577697575092316,
+    0.01969846524298191,
+    0.05950367823243141,
+    0.10346287488937378,
+    0.02562369778752327
+  ],
+  "order": [
+    0,
+    5,
+    8
+  ],
+  "names": [
+    "Monstera deliciosa",
+    "Chlorophytum comosum",
+    "Zamioculcas zamiifolia"
+  ],
+  "repeat_exact": true
+}

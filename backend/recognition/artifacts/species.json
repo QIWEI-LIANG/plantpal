@@ -1,0 +1,12 @@
+[
+  {"class_index":0,"scientific_name":"Monstera deliciosa","common_name":"Swiss cheese plant","common_name_source":"https://plants.ces.ncsu.edu/plants/monstera-deliciosa/"},
+  {"class_index":1,"scientific_name":"Epipremnum aureum","common_name":"Golden pothos","common_name_source":"https://plants.ces.ncsu.edu/plants/epipremnum-aureum/"},
+  {"class_index":2,"scientific_name":"Spathiphyllum wallisii","common_name":"Wallis peace lily","common_name_source":"https://www.rhs.org.uk/plants/17623/spathiphyllum-wallisii/details"},
+  {"class_index":3,"scientific_name":"Dracaena trifasciata","common_name":"Snake plant","common_name_source":"https://plants.ces.ncsu.edu/plants/dracaena-trifasciata/"},
+  {"class_index":4,"scientific_name":"Aloe vera","common_name":"Aloe vera","common_name_source":"https://plants.ces.ncsu.edu/plants/aloe-vera/"},
+  {"class_index":5,"scientific_name":"Chlorophytum comosum","common_name":"Spider plant","common_name_source":"https://plants.ces.ncsu.edu/plants/chlorophytum-comosum/"},
+  {"class_index":6,"scientific_name":"Ficus elastica","common_name":"Rubber plant","common_name_source":"https://plants.ces.ncsu.edu/plants/ficus-elastica/"},
+  {"class_index":7,"scientific_name":"Ficus lyrata","common_name":"Fiddle-leaf fig","common_name_source":"https://plants.ces.ncsu.edu/plants/ficus-lyrata/"},
+  {"class_index":8,"scientific_name":"Zamioculcas zamiifolia","common_name":"ZZ plant","common_name_source":"https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/"},
+  {"class_index":9,"scientific_name":"Crassula ovata","common_name":"Jade plant","common_name_source":"https://plants.ces.ncsu.edu/plants/crassula-ovata/"}
+]

@@ -1,10 +1,12 @@
 from django.urls import path
+from recognition.views import RecognitionView
 from .plant_views import PlantCoverView, PlantDetailView, PlantListView
 from .species_views import SpeciesDetailView, SpeciesListView
 from .care_views import CareHistoryView, CareRecordView, DashboardView
 from .access_views import PlantAccessListView, PlantAccessRevokeView
 
 urlpatterns = [
+    path("recognition/", RecognitionView.as_view()),
     path("plants/<uuid:pk>/cover/", PlantCoverView.as_view()),
     path("plants/<uuid:pk>/access/", PlantAccessListView.as_view()),
     path("plants/<uuid:pk>/access/<int:access_id>/", PlantAccessRevokeView.as_view()),

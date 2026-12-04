@@ -1,0 +1,291 @@
+{
+  "phase": "9B",
+  "date_asia_shanghai": "2026-12-04",
+  "acceptance": "passed_local_coursework_backend",
+  "workspace": "/Users/qiweiliang/Documents/GitHub/plantpal",
+  "origin": "https://github.com/QIWEI-LIANG/plantpal.git",
+  "branch": "feature/local-plant-recognition",
+  "original_application_baseline": "6144e78750f05fff84c9cfbd7d9296594d526478",
+  "phase9a_commit": "d683f61b33df743e9cc0fbf3bda0a8c5742f65dd",
+  "lab_reference_commit": "3412deb2421715376bd520878316b1549163a28c",
+  "runtime": {
+    "venv": "backend/.venv-recognition",
+    "python": "3.11.18",
+    "platform": "macOS-27.0-arm64-arm-64bit",
+    "cpu_compute_threads": 2,
+    "devices_verified": [
+      "cpu",
+      "mps"
+    ],
+    "pypi_wheel_lock": "backend/requirements-recognition-lock-macos-arm64.txt",
+    "resolution_wheel_count": 33,
+    "versions": {
+      "anyio": "4.16.0",
+      "asgiref": "3.12.1",
+      "click": "8.5.1",
+      "django": "5.2.18",
+      "djangorestframework": "3.18.3",
+      "filelock": "4.3.2",
+      "fsspec": "2026.9.0",
+      "h11": "0.16.0",
+      "hf-xet": "1.8.0",
+      "httpcore2": "2.18.0",
+      "httpx2": "2.18.0",
+      "huggingface-hub": "2.5.0",
+      "idna": "3.21",
+      "jinja2": "3.1.6",
+      "markupsafe": "3.0.4",
+      "mpmath": "1.3.0",
+      "networkx": "3.6.1",
+      "numpy": "2.4.6",
+      "packaging": "26.4",
+      "pillow": "13.0.0",
+      "python-dotenv": "1.2.4",
+      "pyyaml": "6.0.4",
+      "safetensors": "0.8.0",
+      "setuptools": "79.0.1",
+      "sqlparse": "0.6.0",
+      "sympy": "1.14.0",
+      "timm": "1.0.31",
+      "torch": "2.15.0",
+      "torchvision": "0.29.2",
+      "tqdm": "4.70.1",
+      "truststore": "0.10.5",
+      "typing-extensions": "4.16.0",
+      "tzdata": "2026.5"
+    },
+    "hash_enforced_resolution_replay": "passed",
+    "pip_check": "passed",
+    "native_imports": "passed"
+  },
+  "artifact": {
+    "model_id": "timm/mobilenetv3_small_100.lamb_in1k",
+    "architecture": "mobilenetv3_small_100",
+    "version": "plantpal-indoor10-v0.1.0-phase5c-stage2-epoch5-7fd1bdc3ee66",
+    "profile": "plantpal_shared_224_v1",
+    "verified": {
+      "source": {
+        "bytes": 6182904,
+        "sha256": "7fd1bdc3ee6609160c148d9a246e408904696302ab012510f1d5e23fd42ae81b"
+      },
+      "destination": {
+        "bytes": 6182904,
+        "sha256": "7fd1bdc3ee6609160c148d9a246e408904696302ab012510f1d5e23fd42ae81b"
+      }
+    },
+    "vocabulary_size": 10,
+    "local_path": "backend/recognition/artifacts/best_model.safetensors",
+    "tracked": false
+  },
+  "species_mappings": {
+    "found_by_verified_slug_and_scientific_name": 6,
+    "missing_and_null": 4,
+    "mapped_indices": [
+      0,
+      1,
+      2,
+      3,
+      6,
+      8
+    ],
+    "unmapped_indices": [
+      4,
+      5,
+      7,
+      9
+    ],
+    "all_class_mappings_covered_by_tests": true,
+    "all_six_mapped_sampled_via_http": true
+  },
+  "parity": {
+    "passing_by_device": {
+      "cpu": 6,
+      "mps": 6
+    },
+    "generated_fixtures": 3,
+    "validation_fixtures": 3,
+    "frozen_test_fixtures": 0,
+    "rtol": 1e-05,
+    "atol": 1e-06,
+    "tensor_max_abs_delta": 0.0,
+    "score_max_abs_delta": 0.0,
+    "models_orders_names_and_repeats_agree": true,
+    "integrated_process_lab_file_reads_and_network_denied": true
+  },
+  "http": {
+    "scenarios": [
+      {
+        "test": "disabled_capability",
+        "status": 200
+      },
+      {
+        "test": "disabled_post",
+        "status": 404,
+        "code": "recognition_disabled"
+      },
+      {
+        "test": "enabled_capability",
+        "status": 200
+      },
+      {
+        "test": "cold_anonymous_csrf",
+        "status": 200
+      },
+      {
+        "test": "invalid_bytes",
+        "status": 400,
+        "code": "invalid_image"
+      },
+      {
+        "test": "truncated_jpeg",
+        "status": 400,
+        "code": "invalid_image"
+      },
+      {
+        "test": "unsupported_bmp",
+        "status": 415,
+        "code": "unsupported_format"
+      },
+      {
+        "test": "small_image",
+        "status": 400,
+        "code": "image_too_small"
+      },
+      {
+        "test": "decoded_pixel_limit",
+        "status": 413,
+        "code": "pixel_limit"
+      },
+      {
+        "test": "file_limit",
+        "status": 413,
+        "code": "file_too_large"
+      },
+      {
+        "test": "multipart_body_limit_before_parsing",
+        "status": 413,
+        "code": "request_too_large"
+      },
+      {
+        "test": "missing_csrf",
+        "status": 403,
+        "code": "permission_denied"
+      },
+      {
+        "test": "invalid_csrf",
+        "status": 403,
+        "code": "permission_denied"
+      },
+      {
+        "test": "multiple_files",
+        "status": 400,
+        "code": "image_required"
+      },
+      {
+        "test": "additional_form_field",
+        "status": 400,
+        "code": "image_required"
+      },
+      {
+        "test": "non_multipart",
+        "status": 415,
+        "code": "multipart_required"
+      },
+      {
+        "test": "signed_in_csrf",
+        "status": 200
+      },
+      {
+        "test": "bounded_concurrent_request",
+        "status": 429,
+        "code": "service_busy"
+      },
+      {
+        "test": "unavailable_engine",
+        "status": 503,
+        "code": "recognition_unavailable"
+      },
+      {
+        "test": "unavailable_engine_cached",
+        "status": 503,
+        "code": "recognition_unavailable"
+      }
+    ],
+    "cpu_benchmark": {
+      "device": "cpu",
+      "cpu_threads": 2,
+      "proxy": "http://127.0.0.1:5173",
+      "python": "3.11.18",
+      "platform": "macOS-27.0-arm64-arm-64bit",
+      "initialization_ms": 883.3,
+      "first_request_ms": 945.1695830211975,
+      "warm_median_ms": 35.744395514484495,
+      "warm_p95_ms": 42.3212920431979,
+      "warm_max_ms": 44.06362504232675,
+      "first_successes": 1,
+      "warm_successes": 30,
+      "benchmark_failures": 0,
+      "rss_before_mib": 55.59375,
+      "rss_after_first_mib": 418.25,
+      "rss_after_warm_mib": 471.828125
+    },
+    "mps_proxy_smoke_passed": true,
+    "feature_flag_rollback_passed": true,
+    "recognition_db_writes": false,
+    "permanent_upload_files": 0,
+    "oversized_transport_note": "The direct Django check returned 413 before application parsing. Vite can reset an eager client while the oversized request is still being uploaded."
+  },
+  "tests": {
+    "original_suite": {
+      "passed": 30,
+      "failures": 0
+    },
+    "disabled_baseline_expanded_suite": {
+      "passed": 51,
+      "skipped_native_parity": 1,
+      "failures": 0
+    },
+    "recognition_environment_expanded_suite": {
+      "passed": 52,
+      "failures": 0,
+      "skipped": 0
+    },
+    "system_checks": "passed",
+    "migration_drift": "no changes detected",
+    "frontend_lint": "passed"
+  },
+  "preservation": {
+    "original_venv_unchanged": true,
+    "original_venv_inventory_entries": 10188,
+    "live_sqlite_unchanged": true,
+    "live_schema_changed": false,
+    "existing_env_unchanged": true,
+    "media_unchanged": true,
+    "lab_inventory_entries_outside_git": 92167,
+    "lab_inventory_unchanged": true,
+    "frontend_identify_interaction_changed": false,
+    "training_performed": false
+  },
+  "local_evidence": {
+    "directory": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b",
+    "model_parity_results.csv": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b/model_parity_results.csv",
+    "http_benchmark_summary.csv": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b/http_benchmark_summary.csv",
+    "http_benchmark_raw.csv": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b/http_benchmark_raw.csv",
+    "example_recognition_response.json": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b/example_recognition_response.json",
+    "http-checks.json": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b/http-checks.json",
+    "http-integration.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b/http-integration.log",
+    "mps-http-rollback.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b/mps-http-rollback.log",
+    "cpu-parity.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b/cpu-parity.log",
+    "mps-parity.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b/mps-parity.log",
+    "parity-inputs.json": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b/parity-inputs.json",
+    "baseline-tests.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b/baseline-tests.log",
+    "disabled-regression-tests.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b/disabled-regression-tests.log",
+    "integrated-tests.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b/integrated-tests.log",
+    "migration-drift.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b/migration-drift.log",
+    "native-imports.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b/native-imports.log",
+    "integrity-check.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b/integrity-check.log",
+    "pip-wheel-provenance.json": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b/pip-wheel-provenance.json",
+    "pip-check.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b/pip-check.log",
+    "lock-replay.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9b/lock-replay.log"
+  }
+}
