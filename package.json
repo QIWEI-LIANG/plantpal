@@ -16,7 +16,7 @@
     "lint": "pnpm --dir plant-nursery lint",
     "preview": "pnpm --dir plant-nursery preview",
     "dev:backend": "node scripts/backend.cjs runserver 127.0.0.1:8000",
-    "dev:recognition": "node scripts/backend.cjs --recognition runserver 127.0.0.1:8000 --noreload",
+    "dev:recognition": "node scripts/backend.cjs --recognition",
     "check:backend": "node scripts/backend.cjs check",
     "test:backend": "node scripts/backend.cjs test accounts plants community recognition"
   }

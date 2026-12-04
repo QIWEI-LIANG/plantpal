@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import PageHeading from '../components/PageHeading'
 import Icon from '../components/Icon'
-import useApiResource from '../hooks/useApiResource'
 import {
   api,
   errorMessage,
@@ -42,6 +41,8 @@ function readPredictions(response) {
         entry.class_index >= 0 &&
         entry.class_index < 10 &&
         typeof entry.common_name === 'string' &&
+        typeof entry.name?.zh === 'string' &&
+        typeof entry.name?.en === 'string' &&
         typeof entry.scientific_name === 'string' &&
         (entry.species_id === null ||
           (Number.isInteger(entry.species_id) && entry.species_id > 0)),
@@ -93,11 +94,6 @@ export default function IdentifyPage({ t, language, onNavigate, onSpecies }) {
   const [selection, setSelection] = useState(null)
   const [confirmed, setConfirmed] = useState(null)
   const [guideStatus, setGuideStatus] = useState(null)
-
-  const catalog = useApiResource(
-    capability === 'enabled' ? '/species/' : null,
-    { all: true },
-  )
 
   useEffect(() => {
     const controller = new AbortController()
@@ -234,14 +230,6 @@ export default function IdentifyPage({ t, language, onNavigate, onSpecies }) {
       setConfirmed(candidate)
       if (candidate.species_id) openGuide(candidate)
     }
-  }
-
-  function candidateName(candidate) {
-    if (language === 'zh') {
-      const species = catalog.data?.find((item) => matchesSpecies(item, candidate))
-      if (species?.name?.zh) return species.name.zh
-    }
-    return candidate.common_name
   }
 
   const guideUnavailable =
@@ -382,7 +370,7 @@ export default function IdentifyPage({ t, language, onNavigate, onSpecies }) {
           ) : confirmed ? (
             <>
               <h2 ref={resultHeading} tabIndex={-1}>{t('你确认的品种', 'Your confirmed choice')}</h2>
-              <p><strong>{candidateName(confirmed)}</strong></p>
+              <p><strong>{confirmed.name[language]}</strong></p>
               <p className="scientific" lang="la">{confirmed.scientific_name}</p>
               {guideStatus === 'loading' && (
                 <p className="muted" role="status">{t('正在查找养护指南…', 'Looking up the care guide…')}</p>
@@ -413,7 +401,7 @@ export default function IdentifyPage({ t, language, onNavigate, onSpecies }) {
                         onChange={() => setSelection(candidate.class_index)}
                       />
                       <span>
-                        <strong>{candidateName(candidate)}</strong>
+                        <strong>{candidate.name[language]}</strong>
                         <span className="scientific" lang="la">{candidate.scientific_name}</span>
                       </span>
                     </label>

@@ -77,20 +77,27 @@ class RecognitionAPITests(TestCase):
         self.assertEqual(body["vocabulary_size"], 10)
         self.assertEqual(
             [row["species_id"] for row in body["predictions"]],
-            [PlantSpecies.objects.get(slug="monstera").pk, None, PlantSpecies.objects.get(slug="snake").pk],
+            [PlantSpecies.objects.get(slug=slug).pk for slug in ("monstera", "aloe", "snake")],
         )
         self.engine.recognize.assert_called_once_with(b"test image bytes")
         self.assertEqual(UserPlant.objects.count(), 0)
-        self.assertEqual(PlantSpecies.objects.count(), 6)
+        self.assertEqual(PlantSpecies.objects.count(), 10)
 
     def test_real_primary_keys_and_missing_or_mismatched_records(self):
         labels = json.loads((ARTIFACTS / "species.json").read_text())
-        ids = [row["species_id"] for row in assign_species_ids(labels)]
-        expected_slugs = ["monstera", "pothos", "peace", "snake", None, None, "rubber", None, "zz", None]
-        self.assertEqual(ids, [PlantSpecies.objects.get(slug=slug).pk if slug else None for slug in expected_slugs])
+        predictions = assign_species_ids(labels)
+        expected_slugs = ["monstera", "pothos", "peace", "snake", "aloe", "spider", "rubber", "fiddle-leaf-fig", "zz", "jade"]
+        expected_zh = ["龟背竹", "绿萝", "白掌", "虎皮兰", "芦荟", "吊兰", "橡皮树", "琴叶榕", "金钱树", "玉树"]
+        self.assertEqual([row["name"]["zh"] for row in predictions], expected_zh)
+        self.assertEqual([row["name"]["en"] for row in predictions], [row["common_name"] for row in labels])
+        self.assertEqual([row["species_id"] for row in predictions], [PlantSpecies.objects.get(slug=slug).pk for slug in expected_slugs])
         PlantSpecies.objects.filter(slug="monstera").update(scientific="Different taxon")
-        PlantSpecies.objects.filter(slug="snake").delete()
-        self.assertEqual([row["species_id"] for row in self.post({"image": upload()}).json()["predictions"]], [None] * 3)
+        PlantSpecies.objects.filter(slug__in=["aloe", "snake", "spider", "fiddle-leaf-fig", "jade"]).delete()
+        response = self.post({"image": upload()}).json()["predictions"]
+        self.assertEqual([row["species_id"] for row in response], [None] * 3)
+        self.assertEqual([row["name"]["zh"] for row in response], ["龟背竹", "芦荟", "虎皮兰"])
+        unmapped = [row for row in assign_species_ids(labels) if row["species_id"] is None]
+        self.assertEqual([row["name"]["zh"] for row in unmapped], ["龟背竹", "虎皮兰", "芦荟", "吊兰", "琴叶榕", "玉树"])
 
     def test_authenticated_request_still_requires_csrf(self):
         self.client.force_login(self.user)

@@ -5,6 +5,14 @@ import Icon from './Icon'
 import { localize } from '../data/formatters'
 import { api } from '../services/api'
 
+const careTopics = [
+  ['soil', '土壤与排水', 'Soil and drainage'],
+  ['temperature', '温度', 'Temperature'],
+  ['humidity', '空气湿度', 'Humidity'],
+  ['fertilization', '施肥', 'Feeding'],
+  ['problems', '常见问题', 'Common problems'],
+]
+
 export default function SpeciesDetails({
   species,
   user,
@@ -14,6 +22,7 @@ export default function SpeciesDetails({
   onCreated,
   onLogin,
 }) {
+  const guide = species.tip?.guide
   return (
     <Modal
       title={localize(species.name, language)}
@@ -44,6 +53,43 @@ export default function SpeciesDetails({
         </div>
       </div>
       <p className="notice">{localize(species.check, language)}</p>
+      {guide && (
+        <>
+          {guide.safety && (
+            <p className="notice">
+              <span>
+                <strong>{t('儿童与宠物安全', 'Child and pet safety')}</strong>
+                {' · '}{localize(guide.safety, language)}
+              </span>
+            </p>
+          )}
+          <details className="species-care-details">
+            <summary>{t('更多养护信息与参考来源', 'More care details and references')}</summary>
+            <dl>
+              {careTopics.map(([key, zh, en]) =>
+                guide[key] && (
+                  <div key={key}>
+                    <dt>{t(zh, en)}</dt>
+                    <dd>{localize(guide[key], language)}</dd>
+                  </div>
+                ),
+              )}
+            </dl>
+            {Array.isArray(guide.sources) && (
+              <ul>
+                {guide.sources.map((source) => (
+                  <li key={source.url}>
+                    <a href={source.url} target="_blank" rel="noreferrer">
+                      {localize(source.label, language)}
+                    </a>
+                    {' · '}{t('查阅于', 'Accessed')} <time dateTime={source.accessed}>{source.accessed}</time>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </details>
+        </>
+      )}
       <h3>{t('添加一盆植物', 'Add one plant')}</h3>
       <p className="small-print">
         {t(

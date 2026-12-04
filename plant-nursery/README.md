@@ -28,7 +28,7 @@ pnpm dev
 
 打开 http://127.0.0.1:5173/。Vite 将 `/api` 代理到 http://127.0.0.1:8000，前后端必须同时运行；统一使用 `127.0.0.1`，避免 Cookie 分离。无需前端 `.env`，不要混用 npm 锁文件。
 
-启用植物识别时，从仓库根目录用 `PLANTPAL_RECOGNITION_ENABLED=true PLANTPAL_RECOGNITION_DEVICE=cpu pnpm dev:recognition` 启动终端 A。终端 B 仍运行 `pnpm dev`。识别环境与权重的准备步骤见[运行说明](../docs/phase9b_runtime_setup.md)。
+启用植物识别时，从仓库根目录用 `pnpm dev:recognition` 启动终端 A。终端 B 仍运行 `pnpm dev`。识别环境与权重的准备步骤见[运行说明](../docs/phase9b_runtime_setup.md)。
 
 新数据库没有普通用户，首次请在前端点击“注册”。登录成功后，右上角会显示账户昵称，才能进入花园、植物、提醒、论坛和好友等页面；未登录时，这些菜单都显示登录表单。Windows 旧账户不会随 Git 克隆迁入，需要复制旧数据库及对应上传文件，详见根目录数据迁移说明。
 

@@ -899,6 +899,26 @@
   width: 100%;
   object-fit: contain;
 }
+.species-care-details {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.species-care-details summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.species-care-details dl > div {
+  margin: 12px 0;
+}
+.species-care-details dt {
+  font-weight: 600;
+}
+.species-care-details dd {
+  margin: 4px 0 0;
+}
 .identify-photo-tip {
   margin-bottom: 14px;
 }

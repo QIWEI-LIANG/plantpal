@@ -8,6 +8,10 @@ const args = process.argv.slice(2)
 if (args[0] === '--') args.shift()
 const recognition = args[0] === '--recognition'
 if (recognition) args.shift()
+if (recognition && args.length === 0) {
+  const port = process.env.PLANTPAL_RECOGNITION_PORT ?? '8000'
+  args.push('runserver', '127.0.0.1:' + port, '--noreload')
+}
 const environment = recognition ? '.venv-recognition' : '.venv'
 const python = path.join(
   backend,
@@ -29,7 +33,12 @@ const entry = args[0] === '--init'
   : path.join(backend, 'manage.py')
 if (args[0] === '--init') args.shift()
 
-const child = spawn(python, [entry, ...args], { cwd: backend, stdio: 'inherit' })
+const env = { ...process.env }
+if (recognition) {
+  env.PLANTPAL_RECOGNITION_ENABLED ??= 'true'
+  env.PLANTPAL_RECOGNITION_DEVICE ??= 'cpu'
+}
+const child = spawn(python, [entry, ...args], { cwd: backend, stdio: 'inherit', env })
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => child.kill(signal))
 }

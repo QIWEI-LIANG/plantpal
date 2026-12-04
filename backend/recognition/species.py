@@ -1,20 +1,25 @@
+import json
+
+from plants.catalog import CATALOG
 from plants.models import PlantSpecies
 
-APP_SLUGS = {
-    "Monstera deliciosa": "monstera",
-    "Epipremnum aureum": "pothos",
-    "Spathiphyllum wallisii": "peace",
-    "Dracaena trifasciata": "snake",
-    "Ficus elastica": "rubber",
-    "Zamioculcas zamiifolia": "zz",
+from .engine import ARTIFACTS
+
+CATALOG_BY_SCIENTIFIC = {entry["scientific"]: entry for entry in CATALOG}
+CLASS_GUIDES = {
+    (label["class_index"], label["scientific_name"]): CATALOG_BY_SCIENTIFIC[label["scientific_name"]]
+    for label in json.loads((ARTIFACTS / "species.json").read_text(encoding="utf-8"))
 }
 
 
 def assign_species_ids(predictions):
-    slugs = {APP_SLUGS[p["scientific_name"]] for p in predictions if p["scientific_name"] in APP_SLUGS}
+    entries = [CLASS_GUIDES[(row["class_index"], row["scientific_name"])] for row in predictions]
+    slugs = {entry["slug"] for entry in entries}
     species_ids = {
-        scientific: pk
+        (slug, scientific): pk
         for slug, scientific, pk in PlantSpecies.objects.filter(slug__in=slugs).values_list("slug", "scientific", "pk")
-        if APP_SLUGS.get(scientific) == slug
     }
-    return [dict(prediction, species_id=species_ids.get(prediction["scientific_name"])) for prediction in predictions]
+    return [
+        dict(row, name=entry["name"], species_id=species_ids.get((entry["slug"], entry["scientific"])))
+        for row, entry in zip(predictions, entries, strict=True)
+    ]
