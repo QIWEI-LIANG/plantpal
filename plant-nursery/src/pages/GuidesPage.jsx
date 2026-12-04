@@ -115,8 +115,8 @@ export default function GuidesPage({ t, language, onSpecies, onNavigate }) {
           <h3>{t('只有照片，没有名字？', 'A photo, but no name?')}</h3>
           <p>
             {t(
-              '植物识别待接入，目前可以预览图片并手动选品种。',
-              'Identification is coming later. Preview a photo and choose a species manually.',
+              '预览照片。启用识别后，本地 AI 会给出三个品种建议，由你确认。',
+              'Preview a photo. When recognition is enabled, local AI suggests three species for you to review.',
             )}
           </p>
         </div>

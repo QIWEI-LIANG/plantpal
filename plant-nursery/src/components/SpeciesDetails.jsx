@@ -1,5 +1,5 @@
 import Modal from './Modal'
-import PlantArt from './PlantArt'
+import SpeciesArt from './SpeciesArt'
 import PlantForm from './PlantForm'
 import Icon from './Icon'
 import { localize } from '../data/formatters'
@@ -32,7 +32,7 @@ export default function SpeciesDetails({
     >
       <div className="detail-intro">
         <div className="detail-art" style={{ background: species.color }}>
-          <PlantArt type={species.type} />
+          <SpeciesArt scientific={species.scientific} type={species.type} />
         </div>
         <div>
           <span className="tag">{localize(species.difficulty, language)}</span>

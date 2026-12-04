@@ -8,7 +8,7 @@ Run these commands in separate terminals from the repository root.
 
 ```sh
 # Terminal A
-PLANTPAL_RECOGNITION_ENABLED=true PLANTPAL_RECOGNITION_DEVICE=cpu pnpm dev:recognition
+pnpm dev:recognition
 ```
 
 ```sh
@@ -21,7 +21,7 @@ Open [PlantPal](http://127.0.0.1:5173/). Django runs on port 8000 and Vite sends
 ## Find and confirm a species
 
 1. Open **Find / identify**. Choose a JPEG, PNG or WebP of up to 5 MiB. Keep the plant in focus and show visible leaves and distinguishing features. Avoid heavy blur and obstructions.
-2. Check the preview, then select **Recognize plant**. PlantPal sends the photo to local Django at this step. It shows three suggested matches from its ten supported species.
+2. Check the preview, then select **Recognize plant**. PlantPal sends the photo to the local Django model at this step. It shows three illustrated suggestions from its ten supported species.
 3. Select one suggestion, then choose **Confirm choice**. The selection represents your judgment. If none fits, select **None of these** and confirm to leave the plant unidentified. **Retake photo** clears the previous photo and choice and opens the picker.
 4. When a verified guide exists, PlantPal opens its existing care details. Guests can read the guide. To add a pot, sign in and explicitly submit the **Add to my plants** form with a nickname and location. The recognition photo stays separate from the optional cover field.
 5. When the confirmed species has no available guide, PlantPal keeps the chosen name visible. Use **Search plant guides** or try another photo. If a mapped guide temporarily fails to load, **Retry guide lookup** checks it again.

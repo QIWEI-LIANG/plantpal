@@ -449,6 +449,9 @@
   width: 185px;
   height: 185px;
 }
+img.plant-art {
+  object-fit: contain;
+}
 .home-plant-grid .plant-card-image > .plant-art {
   width: 170px;
   height: 170px;
@@ -961,6 +964,11 @@
 .identify-candidate input {
   flex-shrink: 0;
   accent-color: #557247;
+}
+.identify-candidate > .plant-art {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
 }
 .identify-candidate .scientific {
   display: block;

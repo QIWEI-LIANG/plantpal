@@ -1,4 +1,4 @@
-import PlantArt from './PlantArt'
+import SpeciesArt from './SpeciesArt'
 import PlantImage from './PlantImage'
 import Icon from './Icon'
 import { localize } from '../data/formatters'
@@ -28,7 +28,7 @@ export default function PlantCard({
                 : t('已安排检查', 'Check scheduled')}
         </span>
         {guide ? (
-          <PlantArt type={species.type} />
+          <SpeciesArt scientific={species.scientific} type={species.type} />
         ) : (
           <PlantImage plant={plant} />
         )}

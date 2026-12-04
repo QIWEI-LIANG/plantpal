@@ -172,8 +172,8 @@ export default function SettingsPage({
           </p>
           <p className="small-print">
             {t(
-              '语言偏好保存在浏览器；图片仅本地预览。植物识别待接入，提醒仅在网页内显示。',
-              'Language preferences stay in the browser; images are previewed locally. Identification is not connected. Reminders are in-page only.',
+              '语言偏好保存在浏览器。仅当识别已启用且你点击“识别植物”时，照片才会提交给本地 AI。提醒仅在应用内显示。',
+              'Language preferences stay in the browser. Photos go to local AI only when recognition is enabled and you start it. Reminders appear in the app.',
             )}
           </p>
         </div>

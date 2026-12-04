@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import PageHeading from '../components/PageHeading'
 import Icon from '../components/Icon'
+import SpeciesArt from '../components/SpeciesArt'
 import {
   api,
   errorMessage,
@@ -248,8 +249,8 @@ export default function IdentifyPage({ t, language, onNavigate, onSpecies }) {
         eyebrow="MEET YOUR NEXT PLANT"
         title={t('查找 / 识别植物', 'Find / identify a plant')}
         description={t(
-          '选择一张照片，查看品种建议，或手动查找养护指南。',
-          'Choose a photo for species suggestions, or browse plant guides.',
+          '启用识别时，本地 AI 可以根据照片给出品种建议。你也可以手动查找养护指南。',
+          'When enabled, local AI suggests species from a photo. You can also browse the plant guides.',
         )}
       />
       <p className="notice">
@@ -400,6 +401,7 @@ export default function IdentifyPage({ t, language, onNavigate, onSpecies }) {
                         checked={selection === candidate.class_index}
                         onChange={() => setSelection(candidate.class_index)}
                       />
+                      <SpeciesArt scientific={candidate.scientific_name} />
                       <span>
                         <strong>{candidate.name[language]}</strong>
                         <span className="scientific" lang="la">{candidate.scientific_name}</span>

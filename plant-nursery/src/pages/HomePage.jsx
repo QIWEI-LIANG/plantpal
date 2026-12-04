@@ -170,8 +170,8 @@ export default function HomePage({
               <h3>{t('遇见一株不认识的植物？', 'Meet a new leafy friend?')}</h3>
               <p>
                 {t(
-                  '识别待接入，现在可以手动选择品种。',
-                  'Identification is coming later. Choose a species manually for now.',
+                  '启用识别后，可用本地 AI 根据照片查找品种建议，也可以手动浏览养护指南。',
+                  'Try local AI species suggestions when recognition is enabled, or browse the plant guides.',
                 )}
               </p>
             </div>
