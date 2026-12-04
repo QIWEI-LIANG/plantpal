@@ -1,0 +1,11 @@
+class_index,scientific_name,common_name,match_status,app_species_slug,local_species_id,app_scientific_name,documented_synonym,synonym_source,care_available,add_to_my_plants,common_name_source
+0,Monstera deliciosa,Swiss cheese plant,exact,monstera,1,Monstera deliciosa,,,yes,yes_authenticated,https://plants.ces.ncsu.edu/plants/monstera-deliciosa/
+1,Epipremnum aureum,Golden pothos,exact,pothos,2,Epipremnum aureum,,,yes,yes_authenticated,https://plants.ces.ncsu.edu/plants/epipremnum-aureum/
+2,Spathiphyllum wallisii,Wallis peace lily,exact,peace,5,Spathiphyllum wallisii,,,yes,yes_authenticated,https://www.rhs.org.uk/plants/17623/spathiphyllum-wallisii/details
+3,Dracaena trifasciata,Snake plant,exact,snake,3,Dracaena trifasciata,Sansevieria trifasciata,https://powo.science.kew.org/taxon/77164235-1,yes,yes_authenticated,https://plants.ces.ncsu.edu/plants/dracaena-trifasciata/
+4,Aloe vera,Aloe vera,missing,,,,,,no,no,https://plants.ces.ncsu.edu/plants/aloe-vera/
+5,Chlorophytum comosum,Spider plant,missing,,,,,,no,no,https://plants.ces.ncsu.edu/plants/chlorophytum-comosum/
+6,Ficus elastica,Rubber plant,exact,rubber,4,Ficus elastica,,,yes,yes_authenticated,https://plants.ces.ncsu.edu/plants/ficus-elastica/
+7,Ficus lyrata,Fiddle-leaf fig,missing,,,,,,no,no,https://plants.ces.ncsu.edu/plants/ficus-lyrata/
+8,Zamioculcas zamiifolia,ZZ plant,exact,zz,6,Zamioculcas zamiifolia,,,yes,yes_authenticated,https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/
+9,Crassula ovata,Jade plant,missing,,,,,,no,no,https://plants.ces.ncsu.edu/plants/crassula-ovata/
