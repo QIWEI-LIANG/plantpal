@@ -899,6 +899,73 @@
   width: 100%;
   object-fit: contain;
 }
+.identify-photo-tip {
+  margin-bottom: 14px;
+}
+.identify-filename {
+  overflow-wrap: anywhere;
+}
+.identify-status {
+  margin-top: 12px;
+}
+.identify-grid .result-panel {
+  display: flex;
+  flex-direction: column;
+}
+.identify-grid .result-placeholder {
+  flex: 1;
+  min-height: 230px;
+  height: auto;
+}
+.identify-candidates {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+.identify-candidates legend {
+  margin-bottom: 10px;
+  color: var(--muted);
+}
+.identify-candidate {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.identify-candidate input {
+  flex-shrink: 0;
+  accent-color: #557247;
+}
+.identify-candidate .scientific {
+  display: block;
+}
+.identify-candidate:has(input:checked) {
+  background: #e9f0df;
+  border-color: #829b6d;
+}
+.identify-candidate:focus-within {
+  outline: 2px solid #557247;
+  outline-offset: 2px;
+}
+.identify-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.identify-actions-centered {
+  justify-content: center;
+}
+.identify-grid .result-panel > .button {
+  align-self: flex-start;
+  margin-top: 12px;
+}
 .example-choices {
   display: flex;
   gap: 10px;

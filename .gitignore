@@ -13,6 +13,7 @@ venv/
 /backend/.venv-recognition/
 /backend/recognition/artifacts/best_model.safetensors
 /.verification/phase9b/
+/.verification/phase9c/
 __pycache__/
 *.py[cod]
 .pytest_cache/

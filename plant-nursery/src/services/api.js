@@ -76,6 +76,16 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
   }
 }
 
+export function getRecognitionCapability(signal) {
+  return api('/recognition/', { signal })
+}
+
+export function recognizeImage(image, signal) {
+  const body = new FormData()
+  body.set('image', image)
+  return api('/recognition/', { method: 'POST', body, signal })
+}
+
 export async function apiList(path, options) {
   const items = []
   let next = path

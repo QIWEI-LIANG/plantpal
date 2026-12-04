@@ -39,6 +39,16 @@ pnpm dev
 
 Vite 将 `/api` 同源代理到 Django，前后端必须同时运行。统一使用 `127.0.0.1`，避免与 `localhost` 混用导致 Cookie 分离；无需前端 `.env` 或额外 CORS 配置。
 
+### 启用本地植物识别
+
+在 Apple Silicon Mac 上准备好识别环境和本地模型后，在仓库根目录用以下命令启动终端 A。终端 B 仍运行 `pnpm dev`。
+
+```sh
+PLANTPAL_RECOGNITION_ENABLED=true PLANTPAL_RECOGNITION_DEVICE=cpu pnpm dev:recognition
+```
+
+在网页打开“查找 / 识别”。选择照片、点击“识别植物”，再从三个建议中明确确认。游客也可查看已匹配的养护指南，添加植物需要登录。默认启动方式 `pnpm dev:backend` 保留本地预览和手动查找。详见[使用指南](docs/phase9c_user_guide.md)和[识别环境安装](docs/phase9b_runtime_setup.md)。
+
 ### 新 Mac 的前置工具
 
 - Node.js：要求 `^20.19.0 || ^22.13.0 || >=24`，可从 [Node.js 官网](https://nodejs.org/) 安装 Node 24 或更新的兼容版本。
@@ -228,7 +238,7 @@ pnpm init:backend
 - 首页统计、待检查/逾期/未来安排；观察土壤并确认后记录养护，服务端原子更新历史和下次检查时间。
 - 好友申请与处理、逐盆代管授权和撤销；好友关系本身不共享植物。代管者可查看和记录养护，不能编辑、删除或再次授权。
 - 站内提醒与已读状态、纯文本论坛帖子、点赞和反馈；中英文界面。
-- **植物识别后端可选启用**。本地 Django 可返回三个品种建议，默认关闭。当前网页仍提供本地图片预览和手动选择品种。[识别后端运行说明](docs/phase9b_runtime_setup.md)
+- **本地植物识别**可选启用，支持十个目标品种。用户可以预览照片、查看三个建议、确认选择、选“都不是”或重拍。现有六个已核对品种可打开养护指南。[植物识别使用说明](docs/phase9c_user_guide.md)
 - 未实现邮件/短信、后台推送、实时聊天或生产部署；SQLite 用于本地开发，尚未进行生产并发压力验证。页面关闭后不会继续发送提醒。
 
 ## 数据库：已接入 SQLite

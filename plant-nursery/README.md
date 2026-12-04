@@ -28,6 +28,8 @@ pnpm dev
 
 打开 http://127.0.0.1:5173/。Vite 将 `/api` 代理到 http://127.0.0.1:8000，前后端必须同时运行；统一使用 `127.0.0.1`，避免 Cookie 分离。无需前端 `.env`，不要混用 npm 锁文件。
 
+启用植物识别时，从仓库根目录用 `PLANTPAL_RECOGNITION_ENABLED=true PLANTPAL_RECOGNITION_DEVICE=cpu pnpm dev:recognition` 启动终端 A。终端 B 仍运行 `pnpm dev`。识别环境与权重的准备步骤见[运行说明](../docs/phase9b_runtime_setup.md)。
+
 新数据库没有普通用户，首次请在前端点击“注册”。登录成功后，右上角会显示账户昵称，才能进入花园、植物、提醒、论坛和好友等页面；未登录时，这些菜单都显示登录表单。Windows 旧账户不会随 Git 克隆迁入，需要复制旧数据库及对应上传文件，详见根目录数据迁移说明。
 
 要求 Node.js `^20.19.0 || ^22.13.0 || >=24`、pnpm `12.9.1`。在 Mac 本机按锁文件安装依赖，不要复制 Windows 的 `node_modules`，因为 Vite / Rolldown 包含平台原生组件。
@@ -70,4 +72,4 @@ pnpm preview
 
 品种数据位于 `../backend/plants/seed_data.json`。`PlantSpecies` 是品种，`UserPlant` 是具体盆栽；同品种的不同盆栽使用各自 UUID、历史与授权。已有指南应在 Django Admin 编辑，种子命令不会覆盖。
 
-**植物识别尚未接入**：`IdentifyPage.jsx` 仅在本地预览 JPG/PNG/WebP，提供手动选品种入口，不上传或分析图片。站内提醒不是邮件、短信或后台推送。`docs/preview-*.png` 为原型时期截图，不代表当前全栈功能验证。
+**植物识别**：`IdentifyPage.jsx` 支持预览 JPG、PNG 或 WebP 照片。启用本地识别后，点击“识别植物”提交照片并查看三个品种建议。确认匹配品种后可打开现有养护指南。关闭识别时可继续预览和手动查找品种。详见[植物识别使用说明](../docs/phase9c_user_guide.md)。站内提醒显示在应用内。`docs/preview-*.png` 为原型时期截图。

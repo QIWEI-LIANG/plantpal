@@ -1,0 +1,240 @@
+{
+  "phase": "9C",
+  "date_asia_shanghai": "2026-12-04",
+  "acceptance": "passed_local_coursework_prototype",
+  "workspace": "/Users/qiweiliang/Documents/GitHub/plantpal",
+  "branch": "feature/local-plant-recognition",
+  "phase9b_commit": "cdbb4a1a2c95653088f8c55f8ee489daa4ff08f6",
+  "original_application_baseline": "6144e78750f05fff84c9cfbd7d9296594d526478",
+  "startup": {
+    "backend": "PLANTPAL_RECOGNITION_ENABLED=true PLANTPAL_RECOGNITION_DEVICE=cpu pnpm dev:recognition",
+    "frontend": "pnpm dev",
+    "frontend_url": "http://127.0.0.1:5173/",
+    "backend_url": "http://127.0.0.1:8000/",
+    "rollback": "PLANTPAL_RECOGNITION_ENABLED=false pnpm dev:backend"
+  },
+  "browser": {
+    "engine": "Chromium",
+    "version": "159.0.8154.6",
+    "playwright": "1.62.1",
+    "actual_browser": true,
+    "desktop_viewport": [
+      1365,
+      960
+    ],
+    "narrow_touch_viewport": [
+      390,
+      844
+    ],
+    "external_requests": [],
+    "checks_passed": 16,
+    "checks": [
+      {
+        "name": "Guest capability, file picker and local preview",
+        "method": "real-model browser",
+        "evidence": "Real enabled GET, native file input, preview present, and no POST before Recognize. Screenshot 01.",
+        "status": "passed"
+      },
+      {
+        "name": "Three ranked real candidates and explicit confirmation",
+        "method": "real-model browser",
+        "evidence": "Captured one CSRF-protected multipart image. Three real candidates matched response order, with no initial radio selection, numeric scores or enabled Confirm. Screenshot 02.",
+        "status": "passed"
+      },
+      {
+        "name": "Keyboard choice and mapped guest care guide",
+        "method": "real-model browser",
+        "evidence": "Tab and Space selected the radio, then Confirm fetched the real species detail. Existing care fields and guest sign-in action were visible. Screenshot 03.",
+        "status": "passed"
+      },
+      {
+        "name": "Real unmapped suggestion",
+        "method": "real-model browser",
+        "evidence": "Confirmed Ficus lyrata from a genuine result with species_id null. No guide lookup, view-care, or add action was offered. Screenshot 04.",
+        "status": "passed"
+      },
+      {
+        "name": "None of these and native Retake picker",
+        "method": "real-model browser",
+        "evidence": "Confirmed None of these. Retake opened the file picker and removing the selection restored the default upload state. Screenshot 05.",
+        "status": "passed"
+      },
+      {
+        "name": "Invalid replacement and input rejections",
+        "method": "real-model browser",
+        "evidence": "Unsupported MIME, oversize and corrupt files cleared stale state without POST. A valid small PNG received the real backend size error.",
+        "status": "passed"
+      },
+      {
+        "name": "Existing sign-in, explicit add and navigation",
+        "method": "real-model browser",
+        "evidence": "Anonymous My Plants required sign-in. Signed-in confirmation created zero pots until the existing PlantForm was submitted, then one pot with verified species and no cover. Guide, reminders, community, friends and My Plants navigation remained usable.",
+        "status": "passed"
+      },
+      {
+        "name": "Chinese and narrow-screen layout",
+        "method": "real-model browser",
+        "evidence": "390 px mobile viewport had stacked panels and no document overflow. Chinese results used the verified local species label and opened the Chinese guide. Screenshot 06.",
+        "status": "passed"
+      },
+      {
+        "name": "Capability error and retry",
+        "method": "mocked capability failure with real retry",
+        "evidence": "A mocked non-JSON 502 kept preview and manual guides usable. Rechecking returned real enabled capability.",
+        "status": "passed"
+      },
+      {
+        "name": "Recognition errors and retry",
+        "method": "mocked responses and real retry",
+        "evidence": "Mocked 503, 429, 403, 413 and connection reset each showed controlled text. Retry reached the real model.",
+        "status": "passed"
+      },
+      {
+        "name": "Recognition timeout",
+        "method": "mocked transport with real browser timer",
+        "evidence": "A held route and browser clock exercised the shared 15-second abort and recovery state.",
+        "status": "passed"
+      },
+      {
+        "name": "Care lookup failure and mismatched identity",
+        "method": "mocked care lookup with real retry",
+        "evidence": "Mocked 404 and mismatched species retained the confirmed choice. The retry with the real matching record opened SpeciesDetails.",
+        "status": "passed"
+      },
+      {
+        "name": "Retake aborts an active recognition",
+        "method": "held POST with real browser cancellation",
+        "evidence": "Chromium reported the request aborted and the canceled picker left the empty upload interface.",
+        "status": "passed"
+      },
+      {
+        "name": "Late result cannot overwrite a new photo",
+        "method": "deliberate late mocked response and newer real response",
+        "evidence": "A delayed response delivered after a newer real recognition. The newer result and unselected state persisted.",
+        "status": "passed"
+      },
+      {
+        "name": "Navigation aborts recognition and releases the preview",
+        "method": "held POST with real browser cancellation and URL lifecycle",
+        "evidence": "Leaving Identify aborted a held browser request and revoked the active blob URL. Replacing a photo also revoked its previous URL.",
+        "status": "passed"
+      },
+      {
+        "name": "Disabled baseline manual-guide fallback",
+        "method": "real disabled backend browser",
+        "evidence": "Original backend environment returned enabled:false. Local preview remained available and the manual guide path worked with zero recognition POSTs.",
+        "status": "passed"
+      }
+    ]
+  },
+  "mapping": {
+    "supported_model_classes": 10,
+    "verified_care_records": 6,
+    "missing_care_records": 4,
+    "real_confirmed_mapped": "Monstera deliciosa",
+    "real_confirmed_unmapped": "Ficus lyrata",
+    "user_confirmation_required": true,
+    "model_scores_rendered": false
+  },
+  "regressions": {
+    "frontend_lint": "passed",
+    "frontend_production_build": "passed",
+    "django_system_checks": {
+      "enabled": "passed",
+      "disabled": "passed"
+    },
+    "recognition_enabled": {
+      "passed": 52,
+      "skipped": 0,
+      "failed": 0
+    },
+    "disabled_baseline": {
+      "passed": 51,
+      "skipped_optional_native_model": 1,
+      "failed": 0
+    }
+  },
+  "preservation": {
+    "unchanged": [
+      "backend/db.sqlite3",
+      "backend/.env",
+      "backend/media",
+      "backend/.venv",
+      "backend/recognition/artifacts",
+      "pnpm-lock.yaml",
+      "plant-nursery/pnpm-lock.yaml",
+      "backend/requirements-lock.txt",
+      "backend/requirements.txt",
+      "backend/requirements-recognition-lock-macos-arm64.txt",
+      "backend/requirements-recognition.txt",
+      "recognition_lab",
+      "artifact_digests",
+      "lab_head",
+      "main_head",
+      "schema_digest"
+    ],
+    "lab_files_and_dirs": 92167,
+    "baseline_venv_files_and_dirs": 10188,
+    "artifact_digests": {
+      "best_model.safetensors": "7fd1bdc3ee6609160c148d9a246e408904696302ab012510f1d5e23fd42ae81b",
+      "metadata.json": "458aeb2815ee536fe84eaeeadb1889ffe1162f6db2cf4896a1725506487ab2d8",
+      "species.json": "3f5b585ce2520b60f5953823e57b590e3834f7ccdeac94df994e356bf575d9a1"
+    },
+    "lab_head": "3412deb2421715376bd520878316b1549163a28c",
+    "main_head": "6144e78750f05fff84c9cfbd7d9296594d526478",
+    "sqlite_schema_and_file_unchanged": true
+  },
+  "browser_disposable_state": {
+    "disposable_accounts": 1,
+    "explicitly_created_pots": 1,
+    "plant_species_rows": 6,
+    "confirmed_pot_species": "Monstera deliciosa",
+    "recognition_photo_used_as_cover": false,
+    "media_files": 0,
+    "temporary_upload_files": 0,
+    "lab_files_and_port_8766_blocked_for_enabled_backend": true,
+    "disposable_database_removed": true
+  },
+  "modified_files": [
+    ".gitignore",
+    "README.md",
+    "plant-nursery/README.md",
+    "plant-nursery/src/pages/IdentifyPage.jsx",
+    "plant-nursery/src/services/api.js",
+    "plant-nursery/src/styles/app.css",
+    "docs/phase9c_frontend_integration.md",
+    "docs/phase9c_browser_verification.md",
+    "docs/phase9c_user_guide.md",
+    "docs/phase9c_verification.json"
+  ],
+  "local_evidence": {
+    "directory": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c",
+    "screenshots": [
+      "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/01-image-preview.png",
+      "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/02-three-suggestions.png",
+      "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/03-confirmed-mapped-guide.png",
+      "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/04-unmapped-guide-unavailable.png",
+      "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/05-left-unidentified.png",
+      "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/06-chinese-mobile-results.png"
+    ],
+    "browser-enabled.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/browser-enabled.log",
+    "browser-disabled.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/browser-disabled.log",
+    "browser-enabled.json": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/browser-enabled.json",
+    "browser-disabled.json": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/browser-disabled.json",
+    "browser-runner.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/browser-runner.log",
+    "django-enabled.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/django-enabled.log",
+    "django-disabled.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/django-disabled.log",
+    "vite.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/vite.log",
+    "frontend-lint.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/frontend-lint.log",
+    "frontend-build.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/frontend-build.log",
+    "backend-enabled-check.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/backend-enabled-check.log",
+    "backend-enabled-tests.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/backend-enabled-tests.log",
+    "backend-baseline-check.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/backend-baseline-check.log",
+    "backend-baseline-tests.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/backend-baseline-tests.log",
+    "integrity-results.json": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/integrity-results.json",
+    "integrity.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/integrity.log",
+    "disposable-state.json": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/disposable-state.json",
+    "browser.cjs": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/browser.cjs",
+    "browser_runner.py": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9c/browser_runner.py"
+  }
+}
