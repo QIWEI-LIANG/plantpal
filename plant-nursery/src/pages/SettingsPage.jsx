@@ -47,8 +47,8 @@ export default function SettingsPage({
       setFeedback('')
       setFeedbackMessage(
         t(
-          '反馈已保存，管理员可以在后台查看。',
-          'Feedback saved. The administrator can read it in Django Admin.',
+          '反馈已保存，我们会查看你的建议。',
+          'Feedback saved. Your suggestion is available for review.',
         ),
       )
     }
@@ -166,8 +166,8 @@ export default function SettingsPage({
           <h3>Plant Pal</h3>
           <p className="muted">
             {t(
-              '植物、记录和授权保存到数据库。切换账号不会共享个人数据。',
-              'Plants, care records and access grants are stored in the database. Accounts keep separate data.',
+              '植物、记录和授权会保存。切换账号不会共享个人数据。',
+              'Plants, care records and access grants are saved. Accounts keep separate data.',
             )}
           </p>
           <p className="small-print">

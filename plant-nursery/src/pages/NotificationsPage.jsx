@@ -19,6 +19,7 @@ export default function NotificationsPage({
     poll: 15000,
   })
   const mutation = useMutation()
+  const states = { upcoming: t('尚未到检查日', 'Scheduled for a later day'), active: t('待检查', 'Needs a check'), checked: t('已记录检查', 'Check recorded'), rescheduled: t('安排已更新', 'Rescheduled'), unavailable: t('已删除或无权访问', 'Deleted or inaccessible') }
   const labels = {
     friend_request: t(
       '你收到一条好友申请，请到“我的好友”处理。',
@@ -80,7 +81,8 @@ export default function NotificationsPage({
                   {item.is_read ? t('已读', 'Read') : t('未读', 'Unread')}
                 </span>
               </div>
-              <p>{labels[item.kind] || item.message}</p>
+              <p>{['daily_care', 'plant_reminder'].includes(item.kind) ? <>{item.plant_name && <strong>{item.plant_name} · {item.plant_scientific}</strong>}<br />{item.kind === 'daily_care' ? t('今天需要检查这盆植物是否需要浇水。', 'Check whether this plant needs watering today.') : t('请检查这盆植物。', 'Please check this plant.')} <span className="tag">{states[item.task_state]}</span></> : labels[item.kind] || item.message}</p>
+              {item.scheduled_at && <p className="small-print">{t('安排检查', 'Scheduled check')}: <time dateTime={item.scheduled_at}>{formatTime(item.scheduled_at, language)}</time></p>}
               <time className="small-print" dateTime={item.created_at}>
                 {formatTime(item.created_at, language)}
               </time>
@@ -94,7 +96,7 @@ export default function NotificationsPage({
                     {t('标为已读', 'Mark as read')}
                   </button>
                 )}
-                {item.plant && (
+                {item.plant && item.can_open && (
                   <button
                     className="text-button"
                     onClick={() => onPlant({ id: item.plant })}

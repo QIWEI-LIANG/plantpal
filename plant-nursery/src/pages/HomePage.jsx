@@ -3,6 +3,7 @@ import PlantCard from '../components/PlantCard'
 import PlantArt from '../components/PlantArt'
 import PlantImage from '../components/PlantImage'
 import CareHistory from '../components/CareHistory'
+import { formatTime } from '../data/formatters'
 import Icon from '../components/Icon'
 
 export default function HomePage({
@@ -14,9 +15,12 @@ export default function HomePage({
   myPlants,
   duePlants,
   onNavigate,
+  onCustom,
   onPlant,
   onCare,
 }) {
+  const todayCount = myPlants.filter(plant => plant.check_status === 'due').length
+  const overdueCount = myPlants.filter(plant => plant.check_status === 'overdue').length
   const date = new Intl.DateTimeFormat(language === 'zh' ? 'zh-CN' : 'en-GB', {
     month: 'long',
     day: 'numeric',
@@ -34,13 +38,18 @@ export default function HomePage({
         action={
           <button
             className="button secondary"
-            onClick={() => onNavigate('guides')}
+            onClick={onCustom}
           >
             <Icon name="plus" />
             {t('添加植物', 'Add a plant')}
-          </button>
+      </button>
         }
       />
+      <section className="panel priority-care"><h2>{t('今日养护提醒', 'Today’s care reminder')}</h2><p>{t(`今天 ${todayCount} 盆需要检查，${overdueCount} 盆已逾期。`, `${todayCount} ${todayCount === 1 ? 'plant' : 'plants'} to check today; ${overdueCount} overdue.`)}</p>
+        {duePlants.slice(0,5).map(p => <article key={p.id} className="care-task-row"><div><strong>{p.nickname}</strong><p><span className="tag">{p.check_status === 'overdue' ? t('已逾期', 'Overdue') : p.check_status === 'due' ? t('今日待检查', 'Due today') : t('已安排', 'Upcoming')}</span> <time dateTime={p.next_check_at}>{formatTime(p.next_check_at, language)}</time></p></div><button className="button secondary" onClick={() => onCare(p)}>{t('开始检查', 'Start check')}</button></article>)}
+        {!duePlants.length && <p>{t('今天暂无需要关注的植物。', 'All caught up for today.')}</p>}
+        <button className="text-button" onClick={() => onNavigate('reminders')}>{t('查看全部任务', 'View all care tasks')}</button>
+      </section>
       <section className="garden-hero">
         <div className="hero-copy">
           <span className="hero-label">
@@ -77,7 +86,7 @@ export default function HomePage({
         </div>
       </section>
       <div className="stats-grid">
-        <div className="stat-card">
+        <button className="stat-card" onClick={() => onNavigate('plants')} aria-label={`${t('我的植物', 'My plants')}: ${myPlants.length}`}>
           <span className="stat-icon sage">
             <Icon name="plant" size={23} />
           </span>
@@ -88,31 +97,34 @@ export default function HomePage({
               <small>{t('株绿色伙伴', 'green companions')}</small>
             </strong>
           </div>
-        </div>
-        <div className="stat-card">
+          <Icon name="arrow" size={17} />
+        </button>
+        <button className="stat-card" onClick={() => onNavigate('reminders', 'pending')} aria-label={`${t('今日与逾期', 'Today & overdue')}: ${duePlants.length}`}>
           <span className="stat-icon peach">
             <Icon name="drop" size={23} />
           </span>
           <div>
-            <span>{t('等待检查', 'Ready for a check')}</span>
+            <span>{t('今日与逾期', 'Today & overdue')}</span>
             <strong>
               {duePlants.length}
               <small>{t('先观察，再决定', 'observe before watering')}</small>
             </strong>
           </div>
-        </div>
-        <div className="stat-card">
+          <Icon name="arrow" size={17} />
+        </button>
+        <button className="stat-card" onClick={() => onNavigate('reminders', 'history')} aria-label={`${t('养护足迹', 'Care history')}: ${summary.history}`}>
           <span className="stat-icon cream">
             <Icon name="check" size={23} />
           </span>
           <div>
-            <span>{t('养护足迹', 'Moments of care')}</span>
+            <span>{t('养护足迹', 'Care history')}</span>
             <strong>
               {summary.history}
               <small>{t('条带时间的记录', 'timestamped entries')}</small>
             </strong>
           </div>
-        </div>
+          <Icon name="arrow" size={17} />
+        </button>
       </div>
       <div className="home-columns">
         <div>
@@ -185,7 +197,7 @@ export default function HomePage({
             <div className="section-heading">
               <h2>{t('今日小检查', 'A little check-in')}</h2>
               <span className="tag amber">
-                {duePlants.length} {t('待检查', 'due')}
+                {duePlants.length} {t('今日与逾期', 'today or overdue')}
               </span>
             </div>
             <p className="muted">

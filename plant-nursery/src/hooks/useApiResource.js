@@ -41,6 +41,12 @@ export default function useApiResource(path, { all = false, poll = 0 } = {}) {
     }
   }, [path, revision, all, poll])
 
+  function update(data) {
+    // Keep consumers mounted when a confirmed write replaces a resource.
+    setResult({ path, data, error: null, loading: false })
+    setRevision(value => value + 1)
+  }
+
   function reload() {
     setResult({ path, data: null, error: null, loading: true })
     setRevision((value) => value + 1)
@@ -50,5 +56,5 @@ export default function useApiResource(path, { all = false, poll = 0 } = {}) {
     result.path === path && path
       ? result
       : { data: null, error: null, loading: Boolean(path) }
-  return { ...current, reload }
+  return { ...current, reload, update }
 }

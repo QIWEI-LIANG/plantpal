@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Modal from './Modal'
 import PlantImage from './PlantImage'
+import ScheduleCard from './ScheduleCard'
 import PlantForm from './PlantForm'
 import PlantAccessPanel from './PlantAccessPanel'
 import HistoryPanel from './HistoryPanel'
@@ -9,7 +10,7 @@ import Icon from './Icon'
 import useApiResource from '../hooks/useApiResource'
 import useMutation from '../hooks/useMutation'
 import { api } from '../services/api'
-import { formatTime, localize, toLocalDateTime } from '../data/formatters'
+import { localize } from '../data/formatters'
 
 export default function PlantDetails({
   plantId,
@@ -19,6 +20,8 @@ export default function PlantDetails({
   onCare,
   onChanged,
   onDeleted,
+  onGuide,
+  onNavigate,
 }) {
   const resource = useApiResource('/plants/' + plantId + '/', { poll: 15000 })
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -67,48 +70,16 @@ export default function PlantDetails({
                 {plant.owner.username})
               </p>
             </div>
-            <aside className="plant-detail-actions">
-              {plant.can_edit && (
-                <button
-                  type="button"
-                  className="button danger-outline"
-                  onClick={() => setConfirmDelete(true)}
-                >
-                  {t('删除植物', 'Delete plant')}
-                </button>
-              )}
-              {plant.can_edit ? (
-                <label className="next-check-field">
-                  {t('下次检查', 'Next check')}
-                  <input
-                    form={formId}
-                    name="next_check_at"
-                    type="datetime-local"
-                    required
-                    defaultValue={toLocalDateTime(plant.next_check_at)}
-                  />
-                  <small>
-                    {t(
-                      '修改后点击下方“保存植物资料”。',
-                      'Apply with Save plant details below.',
-                    )}
-                  </small>
-                </label>
-              ) : (
-                <div className="next-check-field">
-                  <strong>{t('下次检查', 'Next check')}</strong>
-                  <time dateTime={plant.next_check_at}>
-                    {formatTime(plant.next_check_at, language)}
-                  </time>
-                </div>
-              )}
-            </aside>
+
           </div>
+          <ScheduleCard plant={plant} t={t} language={language} onSaved={updated => { resource.update(updated); onChanged() }} />
+          <div className="row-actions detail-primary-actions"><button className="button primary" onClick={() => onCare(plant)}>{t('开始检查', 'Start check')}</button>{!plant.is_custom && <button className="button secondary" onClick={() => onGuide(plant.species)}>{t('完整养护指南', 'Complete care guide')}</button>}</div>
           {/* 角色来自服务端权限；代管者只读主人说明，写接口仍会再次验证权限。 */}
           {plant.can_edit ? (
             <>
               <h3>{t('编辑这盆植物', 'Edit this plant')}</h3>
               <PlantForm
+                allowSpecies
                 formId={formId}
                 showSchedule={false}
                 initial={plant}
@@ -142,16 +113,22 @@ export default function PlantDetails({
               {message}
             </p>
           )}
-          <div className="detail-bottom">
-            <button className="button primary" onClick={() => onCare(plant)}>
-              <Icon name="drop" />
-              {t('检查并记录', 'Check & record')}
-            </button>
-          </div>
-          <HistoryPanel plantId={plant.id} t={t} language={language} />
+          {plant.is_custom && <p className="notice">{t('自定义植物暂无专属指南，请按主人说明观察。', 'No species-specific guide for this custom plant. Follow owner instructions.')}</p>}
+          {plant.can_edit && <button className="text-button" onClick={() => onNavigate('friends')}>{t('先添加好友，再在下方授权代管', 'Add a friend, then grant plant access below')}</button>}
+          <HistoryPanel plantId={plant.id} t={t} language={language} onChanged={onChanged} />
           {plant.can_edit && (
-            <PlantAccessPanel plantId={plant.id} t={t} language={language} />
+            <PlantAccessPanel plantId={plant.id} t={t} language={language} onChanged={onChanged} />
           )}
+          {plant.can_edit && <details className="destructive-actions"><summary>{t('删除与其他操作', 'Destructive actions')}</summary><p className="small-print">{t('删除将永久移除这盆植物、历史和授权。', 'Deletion permanently removes this pot, history and access grants.')}</p>              {plant.can_edit && (
+                <button
+                  type="button"
+                  className="button danger-outline"
+                  onClick={() => setConfirmDelete(true)}
+                >
+                  {t('删除植物', 'Delete plant')}
+                </button>
+              )}
+</details>}
         </>
       )}
       {confirmDelete && plant?.can_edit && (

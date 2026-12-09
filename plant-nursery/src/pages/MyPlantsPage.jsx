@@ -2,6 +2,7 @@ import { useState } from 'react'
 import PageHeading from '../components/PageHeading'
 import SearchField from '../components/SearchField'
 import PlantCard from '../components/PlantCard'
+import FriendReminder from '../components/FriendReminder'
 import Icon from '../components/Icon'
 
 export default function MyPlantsPage({
@@ -10,8 +11,10 @@ export default function MyPlantsPage({
   myPlants,
   view,
   onPlant,
+  onCustom,
   onNavigate,
 }) {
+  const [remindPlant, setRemindPlant] = useState(null)
   const [query, setQuery] = useState('')
   const plants = myPlants.filter((plant) =>
     `${plant.nickname} ${plant.location} ${plant.species.name.zh} ${plant.species.name.en}`
@@ -34,11 +37,11 @@ export default function MyPlantsPage({
         action={
           <button
             className="button primary"
-            onClick={() => onNavigate('guides')}
+            onClick={onCustom}
           >
             <Icon name="plus" />
             {t('添加自己的植物', 'Add my own plant')}
-          </button>
+      </button>
         }
       />
       <div className="toolbar">
@@ -54,9 +57,11 @@ export default function MyPlantsPage({
           {plants.length} {t('盆植物', 'plants')}
         </span>
       </div>
-      <div className="plant-grid">
+      <div className="plant-grid collection-grid">
         {plants.map((plant) => (
           <PlantCard
+            collection
+            onRemind={setRemindPlant}
             key={plant.id}
             plant={plant}
             t={t}
@@ -65,6 +70,7 @@ export default function MyPlantsPage({
           />
         ))}
       </div>
+      {remindPlant && <FriendReminder plant={remindPlant} t={t} language={language} onClose={() => setRemindPlant(null)} onSetup={() => { setRemindPlant(null); onPlant(remindPlant) }} />}
       {!plants.length && (
         <div className="empty-state">
           <Icon name="plant" size={36} />
@@ -84,6 +90,7 @@ export default function MyPlantsPage({
           </p>
         </div>
       )}
+      {view === 'caretaker' && <div className="notice"><span>{t('代管步骤：添加好友 → 主人打开盆栽详情授权 → 在此查看说明并记录养护。', 'Shared care: become friends → owner grants access in pot details → read instructions and record care here.')}</span><button className="button secondary" onClick={() => onNavigate('friends')}>{t('前往我的好友', 'Go to My friends')}</button></div>}
       {view === 'caretaker' && plants.length > 0 && (
         <section className="panel sitter-overview">
           <h2>{t('交接速览', 'Handover at a glance')}</h2>

@@ -39,6 +39,8 @@ class Notification(models.Model):
     # 只发送本人有权限的植物链接；正文不复制主人说明等私密数据。
     plant = models.ForeignKey("plants.UserPlant", on_delete=models.SET_NULL, null=True, blank=True)
     message = models.CharField(max_length=300)
+    scheduled_at = models.DateTimeField(null=True, blank=True)
+    dedupe_key = models.CharField(max_length=64, unique=True, null=True, blank=True)
     is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 

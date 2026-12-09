@@ -41,16 +41,28 @@ class PostSerializer(serializers.ModelSerializer):
 
 class NotificationSerializer(serializers.ModelSerializer):
     sender = PublicUserSerializer(read_only=True)
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        from .reminders import notification_state
+        state, plant = notification_state(instance, self.context.get('request'))
+        data.update(task_state=state, plant_name=plant.nickname if plant else None,
+                    plant_scientific=plant.species.scientific if plant and plant.species else (plant.custom_species if plant else None),
+                    can_open=plant is not None)
+        if not plant and instance.plant_id:
+            data['plant'] = None
+            data['message'] = ''
+        return data
 
     class Meta:
         model = Notification
-        fields = ["id", "sender", "kind", "plant", "message", "is_read", "created_at"]
+        fields = ["id", "sender", "kind", "plant", "message", "is_read", "created_at", "scheduled_at"]
         read_only_fields = fields
 
 class ReminderInputSerializer(serializers.Serializer):
     recipient = serializers.PrimaryKeyRelatedField(queryset=User.objects.filter(is_active=True))
     message = serializers.CharField(max_length=300, required=False, default="Please check your plants.")
     plant = serializers.UUIDField(required=False)
+    request_id = serializers.UUIDField(required=False)
 
 class FeedbackSerializer(serializers.ModelSerializer):
     class Meta:

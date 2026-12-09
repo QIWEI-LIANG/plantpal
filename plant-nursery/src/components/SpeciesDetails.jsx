@@ -21,6 +21,7 @@ export default function SpeciesDetails({
   onClose,
   onCreated,
   onLogin,
+  readOnly = false,
 }) {
   const guide = species.tip?.guide
   return (
@@ -90,6 +91,7 @@ export default function SpeciesDetails({
           </details>
         </>
       )}
+      {!readOnly && <>
       <h3>{t('添加一盆植物', 'Add one plant')}</h3>
       <p className="small-print">
         {t(
@@ -120,6 +122,7 @@ export default function SpeciesDetails({
           {t('登录后添加植物', 'Sign in to add a plant')}
         </button>
       )}
+      </>}
     </Modal>
   )
 }

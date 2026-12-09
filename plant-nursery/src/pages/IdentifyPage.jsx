@@ -80,7 +80,7 @@ function recognitionMessage(error, t, language) {
   )
 }
 
-export default function IdentifyPage({ t, language, onNavigate, onSpecies }) {
+export default function IdentifyPage({ t, language, onNavigate, onSpecies, onCustom }) {
   const fileInput = useRef(null)
   const objectUrl = useRef(null)
   const activeRequest = useRef(null)
@@ -246,6 +246,7 @@ export default function IdentifyPage({ t, language, onNavigate, onSpecies }) {
   return (
     <>
       <PageHeading
+        action={<button className="button primary" onClick={onCustom}>{t('添加植物', 'Add a plant')}</button>}
         eyebrow="MEET YOUR NEXT PLANT"
         title={t('查找 / 识别植物', 'Find / identify a plant')}
         description={t(

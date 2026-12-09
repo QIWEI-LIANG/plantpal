@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import Modal from './Modal'
 import Icon from './Icon'
 import AsyncState from './AsyncState'
@@ -12,8 +12,10 @@ export default function CareReminder({
   onClose,
   onRecord,
 }) {
+  const action = useRef(null)
   const [observation, setObservation] = useState('')
   const [confirmed, setConfirmed] = useState(false)
+  const [notes, setNotes] = useState('')
   const [error, setError] = useState('')
   const mutation = useMutation()
   async function record(outcome) {
@@ -36,7 +38,9 @@ export default function CareReminder({
       )
       return
     }
-    await mutation.run(() => onRecord(plant, outcome, observation, confirmed))
+    const payload = JSON.stringify([outcome, observation, confirmed, notes])
+    if (action.current?.payload !== payload) action.current = { payload, key: crypto.randomUUID() }
+    await mutation.run(() => onRecord(plant, outcome, observation, confirmed, action.current.key, notes))
   }
   return (
     <Modal
@@ -79,6 +83,7 @@ export default function CareReminder({
           </label>
         ))}
       </fieldset>
+      <label className="care-notes-field">{t('养护备注（可选）', 'Care notes (optional)')}<textarea aria-label={t('养护备注（可选）', 'Care notes (optional)')} aria-describedby={`care-notes-count-${plant.id}`} rows="3" maxLength={500} value={notes} disabled={mutation.pending} onChange={event => setNotes(event.target.value)} placeholder={t('例如：叶尖干枯、新叶生长、今天的其他观察…', 'e.g. Dry leaf tips, new growth, or other observations…')} /><small id={`care-notes-count-${plant.id}`}>{notes.length}/500</small></label>
       <label className="confirmation">
         <input
           type="checkbox"
@@ -128,8 +133,8 @@ export default function CareReminder({
       </div>
       <p className="small-print">
         {t(
-          '“稍后检查”会延后 2 小时；其他选择安排明天再检查。仅在网页内显示提醒，没有后台通知。',
-          '“Check later” postpones the check by 2 hours; other choices schedule tomorrow. Reminders appear in this webpage only; no background notifications.',
+          '“稍后检查”将下次安排改为2小时后。其他结果保留未来的一次性日期，否则按重复间隔安排（默认24小时）。仅网页内提醒。',
+          'Check later sets the next check to 2 hours from now. Other outcomes keep a future one-time date; otherwise they use the recurring interval (default 24 hours). In-app reminders only.',
         )}
       </p>
     </Modal>

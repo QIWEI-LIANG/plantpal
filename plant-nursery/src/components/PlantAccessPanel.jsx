@@ -4,7 +4,7 @@ import useMutation from '../hooks/useMutation'
 import AsyncState from './AsyncState'
 import { api } from '../services/api'
 
-export default function PlantAccessPanel({ plantId, t, language }) {
+export default function PlantAccessPanel({ plantId, t, language, onChanged }) {
   const [userId, setUserId] = useState('')
   const [message, setMessage] = useState('')
   const accesses = useApiResource('/plants/' + plantId + '/access/')
@@ -23,6 +23,7 @@ export default function PlantAccessPanel({ plantId, t, language }) {
     )
     if (result.ok) {
       accesses.reload()
+      onChanged?.()
       setMessage(
         t(
           '授权已保存，对方现在可以查看并记录这盆植物。',
@@ -37,6 +38,7 @@ export default function PlantAccessPanel({ plantId, t, language }) {
     )
     if (result.ok) {
       accesses.reload()
+      onChanged?.()
       setMessage(
         t(
           '授权已撤销，对方后续请求将立即被拒绝。',
