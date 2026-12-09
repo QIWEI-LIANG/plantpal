@@ -1,64 +1,62 @@
-# PlantPal 植物养护应用
+# PlantPal
 
-React + Vite 前端、Django REST Framework 后端的本地全栈项目。业务数据保存在 SQLite；认证使用 Django Session + CSRF，localStorage 只保存界面语言。
+PlantPal is a bilingual plant-care application. A React and Vite frontend in `plant-nursery/` uses a Django REST Framework backend in `backend/`. SQLite stores accounts, pots, care history and the guide catalog. The optional recognition feature uses a locally fine-tuned MobileNetV3-Small model inside Django.
 
-支持 macOS（Apple Silicon / Intel）与 Windows。前端位于 `plant-nursery/`，后端位于 `backend/`。根目录启动命令自动选择当前系统的虚拟环境 Python，无需激活环境，也不依赖 Windows 盘符。
+## Daily startup for a configured installation
 
-## macOS 快速开始
-
-在终端（默认 zsh）中进入仓库。当前 Mac 的 Node.js 和 pnpm 已安装；首次配置执行：
+Open two terminals in the repository root. Use these commands once the recognition environment, checkpoint and database catalog are ready.
 
 ```sh
-cd ~/Documents/GitHub/plantpal
-pnpm setup:macos
-```
-
-安装脚本会下载项目专用 Python 3.11，创建 `backend/.venv`，按现有锁文件安装前后端依赖，创建 `backend/.env` 并生成随机密钥，执行数据库迁移并补充 6 个共享品种。下载的 Python、uv 和缓存都保存在忽略的 `.tools/` 下；不会修改系统 Python 或 shell 配置，无需 Homebrew。Python 下载机制见 [uv 官方说明](https://docs.astral.sh/uv/guides/install-python/)。
-
-脚本可重复执行：保留已有非空密钥、环境配置、数据库和用户数据；`seed_plants` 只补充缺失品种，不覆盖已有指南。已有 Windows 虚拟环境或失效环境时，脚本会停止并提示先重命名备份，避免覆盖。管理员账户需自行创建。
-
-安装后，打开两个终端，分别进入仓库并运行：
-
-```sh
-# 终端 A：后端
-cd ~/Documents/GitHub/plantpal
-pnpm dev:backend
+# Terminal 1 — Django and CPU recognition
+pnpm dev:recognition
 ```
 
 ```sh
-# 终端 B：前端
-cd ~/Documents/GitHub/plantpal
+# Terminal 2 — React and Vite
 pnpm dev
 ```
 
-打开 **http://127.0.0.1:5173/**。API 品种列表为 http://127.0.0.1:8000/api/species/，管理后台为 http://127.0.0.1:8000/admin/。两个终端分别按 `Ctrl+C` 停止；下次只需重复上述启动命令，无需再次安装或初始化。
+Open [PlantPal](http://127.0.0.1:5173/). Django listens on [the local API](http://127.0.0.1:8000/api/recognition/). Vite proxies same-origin `/api` requests to Django. The model loads in the Django process on first use, so two terminals are sufficient. Use `127.0.0.1` consistently for the session cookies. Press **Ctrl+C** in each terminal to stop.
 
-**首次使用新数据库时，请先点击前端的“注册”创建账户，再访问我的花园、我的植物、养护提醒、论坛、站内提醒和好友。** 未登录时，这些菜单都会显示同一个登录表单。仅从 Git 克隆项目不会包含 Windows 的账户、植物或论坛数据；旧账户需要随旧数据库一起迁移，不能直接在新数据库中登录。注册普通账户即可使用前端，不必创建管理员。
+Restart terminal 1 after updating backend code. The recognition launcher disables auto-reload.
 
-如果已经进入 `plant-nursery/` 前端目录，也可以直接运行 `pnpm dev:backend` 和 `pnpm dev`，分别占用两个终端；无需先切回根目录。首次安装命令 `pnpm setup:macos` 仍需在根目录运行。
-
-Vite 将 `/api` 同源代理到 Django，前后端必须同时运行。统一使用 `127.0.0.1`，避免与 `localhost` 混用导致 Cookie 分离；无需前端 `.env` 或额外 CORS 配置。
-
-### 新 Mac 的前置工具
-
-- Node.js：要求 `^20.19.0 || ^22.13.0 || >=24`，可从 [Node.js 官网](https://nodejs.org/) 安装 Node 24 或更新的兼容版本。
-- pnpm：固定为 `12.9.1`。已安装时无需重复安装。没有时可安装到用户目录：
-
-  ```sh
-  npm install --global --prefix "$HOME/.local" pnpm@12.9.1
-  export PATH="$HOME/.local/bin:$PATH"
-  ```
-
-  如需新终端也能使用，将上面的 `export PATH=...` 加入 `~/.zshrc`。
-- `python3`：仅用于引导 uv；系统 Python 3.9 可以完成这一步，实际 Django 使用独立的 Python 3.11。若系统提示缺少命令行开发工具，执行 `xcode-select --install` 并完成安装。
-- 首次安装需要访问 PyPI、npm registry 和 GitHub（Python 下载源）。依赖目录和虚拟环境需在 Mac 上重建，不能直接复用 Windows 的 `node_modules` 或 `.venv`。
-
-### 已有 Python 3.11 时手动安装
-
-也可以跳过一键脚本，使用自己安装的 Python 3.11：
+### Optional MPS on Apple Silicon
 
 ```sh
-# 仓库根目录；仅在 .venv 不存在时创建
+PYTORCH_ENABLE_MPS_FALLBACK=0 PLANTPAL_RECOGNITION_DEVICE=mps pnpm dev:recognition
+```
+
+The recognition launcher selects `backend/.venv-recognition`, enables recognition, uses CPU and disables auto-reload by default. Explicit process variables take precedence. Use `PLANTPAL_RECOGNITION_ENABLED=false` to disable it on that launcher. An explicit MPS profile requires a compatible local runtime.
+
+### Manual-guide mode
+
+Use the existing baseline environment in terminal 1 and keep `pnpm dev` in terminal 2.
+
+```sh
+PLANTPAL_RECOGNITION_ENABLED=false pnpm dev:backend
+```
+
+This mode supports local image preview, care guides, accounts and pots. The application reads the existing `backend/.env` and SQLite database.
+
+### 中文快速启动
+
+已配置识别环境和本地权重后，在仓库根目录分别执行 `pnpm dev:recognition` 和 `pnpm dev`。打开 [PlantPal](http://127.0.0.1:5173/)，进入“查找 / 识别”。新克隆项目需先按下文安装依赖、初始化品种并验证权重。识别模型在 Django 内运行。两个终端分别按 **Ctrl+C** 停止。
+
+## Fresh checkout
+
+### Tools
+
+- Git, Node.js `^20.19.0 || ^22.13.0 || >=24`, and pnpm `12.9.1`. The repository contains separate root and frontend lockfiles.
+- Python 3.11 for Django. The macOS bootstrap can provision it. The audited recognition environment uses macOS arm64 and Python 3.11.
+- Access to the explicitly authorized local model file. Git excludes the weights, venvs, SQLite data and `backend/.env`.
+
+### Base application and frontend
+
+From the repository root on macOS, run `pnpm setup:macos` to provision the base environment, install the locked frontend dependencies, initialize missing settings, apply the existing migrations and seed the catalog. It preserves existing configuration and guide edits.
+
+For a manual fresh setup with Python 3.11 available:
+
+```sh
 python3.11 -m venv backend/.venv
 backend/.venv/bin/python -m pip install -r backend/requirements-lock.txt
 pnpm install --frozen-lockfile
@@ -66,21 +64,70 @@ pnpm --dir plant-nursery install --frozen-lockfile
 pnpm init:backend
 ```
 
-移动仓库后需重新创建虚拟环境；若使用一键脚本，也需要重建项目内 `.tools/uv`（依赖原路径）。先保留或重命名旧环境，再执行安装。`.env`、SQLite 数据库和 `backend/media/` 应保留。
+Use the [Windows instructions](#windows-powershell-安装) for the baseline Windows environment. Register a local account in the app before adding a pot. Guests can use recognition and browse care guides.
+
+### Optional recognition environment
+
+On the verified macOS arm64 target, create the second environment once and install the reviewed common application and inference wheels.
+
+```sh
+backend/.venv/bin/python -m venv backend/.venv-recognition
+backend/.venv-recognition/bin/python -m pip --isolated install -r backend/requirements-recognition-lock-macos-arm64.txt
+backend/.venv-recognition/bin/python -m pip check
+```
+
+### Provision the authorized local checkpoint
+
+Local coursework authorization covers the selected version `plantpal-indoor10-v0.1.0-phase5c-stage2-epoch5-7fd1bdc3ee66`. Use the approved local copy. The command below verifies the source and destination and refuses to replace a different file. Adjust the source path only if your approved local copy is stored elsewhere.
+
+```sh
+backend/.venv-recognition/bin/python - <<'PYMODEL'
+from hashlib import sha256
+from pathlib import Path
+source = Path("/Users/qiweiliang/Projects/PlantPal-Recognition-Lab/outputs/phase5c/mobilenet_v3_small/best_model.safetensors")
+target = Path("backend/recognition/artifacts/best_model.safetensors")
+expected = (6182904, "7fd1bdc3ee6609160c148d9a246e408904696302ab012510f1d5e23fd42ae81b")
+def verify(data):
+    if (len(data), sha256(data).hexdigest()) != expected:
+        raise SystemExit("Checkpoint size or SHA-256 differs from the approved artifact")
+data = source.read_bytes()
+verify(data)
+if not target.exists():
+    with target.open("xb") as stream:
+        stream.write(data)
+verify(target.read_bytes())
+print("Local checkpoint verified")
+PYMODEL
+```
+
+The running application requires its provisioned local checkpoint and the tracked metadata. Keep the artifact local under the coursework authorization. [Model notice and provenance](docs/recognition-provenance/NOTICE.md)
+
+### Initialize or safely update the catalog
+
+`pnpm init:backend` on a fresh installation seeds all ten guides. `pnpm backend seed_plants` adds missing guides while preserving existing editorial changes. To apply the reviewed ten-guide revisions to an existing local catalog, choose a new ignored backup filename and run:
+
+```sh
+mkdir -p .verification/phase9d/backups
+pnpm backend update_plant_catalog --backup "$PWD/.verification/phase9d/backups/catalog-before-$(date +%Y%m%d-%H%M%S).sqlite3"
+```
+
+The command takes a private SQLite backup before applying the update. It matches verified slugs and scientific names, keeps existing IDs and associations, and refuses conflicts rather than creating a duplicate identity. Keep the backup local. [User guide](docs/phase9c_user_guide.md) · [Care sources](docs/phase9d_care_guide_sources.md)
+
+## Troubleshooting and scope
+
+| Symptom | Check |
+| --- | --- |
+| Recognition is off | Start the recognition launcher and check `GET /api/recognition/` for `enabled: true`. Check for an explicit process override. |
+| Recognition returns unavailable | Verify the recognition venv, checkpoint bytes and SHA-256, or restart Django after fixing the configured device. |
+| Port 8000 or 5173 already in use | Stop the corresponding server you started, then restart the two processes. |
+| CSRF or login fails | Open the app at `127.0.0.1:5173`, refresh, and verify Django is running on its local port. |
+| A guide is missing | Run the backup-first catalog update and confirm the catalog record has the expected scientific name. |
+
+The local classifier supports ten target species and offers three suggestions requiring user confirmation. Photos outside its vocabulary can still receive suggestions. Scores are uncalibrated and the interface omits them. Recognition images stay separate from a pot's optional cover. These instructions describe a local coursework setup.
 
 ## Django 管理后台
 
 管理后台用于查看和管理当前数据库中的用户、植物品种、个人盆栽、养护记录、授权、好友、论坛、站内提醒和反馈。
-
-### 当前 Mac 的本地开发管理员
-
-| 项目 | 信息 |
-| --- | --- |
-| 后台地址 | http://127.0.0.1:8000/admin/ |
-| 用户名 | `admin` |
-| 密码 | `123456` |
-
-以上是当前 Mac 上手动创建的本地开发账号，不是安装脚本自动生成的默认账号。重新初始化空数据库或更换数据库后，应以该数据库中实际存在的管理员账号为准。
 
 ### 如何登录
 
@@ -93,7 +140,7 @@ pnpm init:backend
 
    保持终端运行；如果后端已启动，无需再启动一次。在 `plant-nursery/` 目录也可执行 `pnpm dev:backend`。
 
-2. 在浏览器打开 http://127.0.0.1:8000/admin/，输入上表中的用户名和密码，点击 **Log in**。
+2. 在浏览器打开 http://127.0.0.1:8000/admin/，使用当前数据库中的管理员账号登录，点击 **Log in**。
 3. 登录后进入 **Users** 查看或管理账户，也可进入其他数据表管理植物及业务记录。只访问后台时，启动 Django 即可；访问前端 http://127.0.0.1:5173/ 时还需在另一个终端运行 `pnpm dev`。
 
 普通前端注册账户不会自动获得后台权限；后台账户需要处于启用状态并具有 staff 权限。`createsuperuser` 创建的管理员具备这些权限。
@@ -228,7 +275,7 @@ pnpm init:backend
 - 首页统计、待检查/逾期/未来安排；观察土壤并确认后记录养护，服务端原子更新历史和下次检查时间。
 - 好友申请与处理、逐盆代管授权和撤销；好友关系本身不共享植物。代管者可查看和记录养护，不能编辑、删除或再次授权。
 - 站内提醒与已读状态、纯文本论坛帖子、点赞和反馈；中英文界面。
-- **植物识别尚未接入**：目前只有本地图片预览和手动选择品种，不上传图片、不调用识别服务，也不生成模拟识别结果。
+- **本地植物识别**可选启用，支持十个目标品种。用户可以预览照片、查看三个建议、确认选择、选“都不是”或重拍。十个已核对品种都有中英文养护指南。[植物识别使用说明](docs/phase9c_user_guide.md)
 - 未实现邮件/短信、后台推送、实时聊天或生产部署；SQLite 用于本地开发，尚未进行生产并发压力验证。页面关闭后不会继续发送提醒。
 
 ## 数据库：已接入 SQLite

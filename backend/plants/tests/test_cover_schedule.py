@@ -122,8 +122,9 @@ class CoverAndScheduleTests(TestCase):
         self.assertEqual(self.plant.next_check_at, when)
         self.assertEqual(response.data["check_status"], "scheduled")
         self.assertEqual(self.client.get("/api/dashboard/?scope=owned").data["scheduled"], 1)
-        for hours, expected in [(1, "due"), (25, "overdue")]:
-            response = self.client.patch(self.url, {"next_check_at": (timezone.now() - timedelta(hours=hours)).isoformat()}, format="json")
+        for days, expected in [(0, "due"), (-1, "overdue")]:
+            date = timezone.localtime().replace(hour=12, minute=0, second=0, microsecond=0) + timedelta(days=days)
+            response = self.client.patch(self.url, {"next_check_at": date.isoformat()}, format="json")
             self.assertEqual(response.data["check_status"], expected)
         saved = UserPlant.objects.get(pk=self.plant.pk).next_check_at
         for invalid in [None, "not-a-date"]:

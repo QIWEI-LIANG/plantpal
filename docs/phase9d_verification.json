@@ -1,0 +1,191 @@
+{
+  "phase": "9D",
+  "date_asia_shanghai": "2026-12-05",
+  "acceptance": "passed_local_coursework_prototype",
+  "workspace": "/Users/qiweiliang/Documents/GitHub/plantpal",
+  "branch": "feature/local-plant-recognition",
+  "phase9c_commit": "6f0a67a4825f1081ad521a36a3a0b25119cfecc2",
+  "startup": {
+    "daily_backend": "pnpm dev:recognition",
+    "daily_frontend": "pnpm dev",
+    "default_device": "cpu",
+    "default_enabled": true,
+    "default_backend_port": 8000,
+    "default_frontend_port": 5173,
+    "isolated_browser_backend_port": 18000,
+    "isolated_browser_frontend_port": 15173,
+    "explicit_overrides_checked": [
+      "feature_enabled=false",
+      "device=mps"
+    ],
+    "reason_for_isolated_ports": "Existing processes occupied the normal loopback ports."
+  },
+  "catalog": {
+    "backup": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/backups/plantpal-before-phase9d-2026-12-05.sqlite3",
+    "live_update": {
+      "catalog_before": 6,
+      "catalog_after": 10,
+      "target_before": 6,
+      "target_after": 10,
+      "created": [
+        "aloe",
+        "fiddle-leaf-fig",
+        "jade",
+        "spider"
+      ],
+      "existing_ids_slugs_and_scientific_names_preserved": true,
+      "non_catalog_tables_compared": 18,
+      "records_and_schema_preserved": true,
+      "integrity_check": "ok",
+      "foreign_key_violations": 0
+    },
+    "disposable_update": {
+      "catalog_before": 7,
+      "catalog_after": 11,
+      "target_before": 6,
+      "target_after": 10,
+      "created": [
+        "aloe",
+        "fiddle-leaf-fig",
+        "jade",
+        "spider"
+      ],
+      "existing_ids_slugs_and_scientific_names_preserved": true,
+      "non_catalog_tables_compared": 17,
+      "records_and_schema_preserved": true,
+      "integrity_check": "ok",
+      "foreign_key_violations": 0,
+      "second_run_created_or_updated": 0
+    },
+    "sources_accessed": "2026-12-05"
+  },
+  "tests": {
+    "lint": "passed",
+    "build": "passed",
+    "enabled_django": {
+      "passed": 55,
+      "skipped": 0
+    },
+    "disabled_django": {
+      "passed": 54,
+      "skipped_optional_native_model": 1
+    },
+    "django_system_checks": "passed",
+    "schema_drift": "none",
+    "launcher_tests_passed": 3
+  },
+  "browser": {
+    "engine": "Chromium",
+    "version": "159.0.8154.6",
+    "device": "cpu",
+    "checks_passed": 8,
+    "enabled_checks": [
+      {
+        "check": "Real CPU bilingual suggestions",
+        "status": "pass",
+        "detail": "Three genuine candidates, same Latin names, immediate language switch, one POST."
+      },
+      {
+        "check": "Formerly unmapped candidate opens verified guide",
+        "status": "pass",
+        "detail": "Matched Ficus lyrata and preserved the confirmation across a language switch."
+      },
+      {
+        "check": "Null mapping keeps real Chinese label",
+        "status": "pass",
+        "detail": "An actual CPU result returned null with a mismatched disposable guide row."
+      },
+      {
+        "check": "Guide failure keeps confirmed bilingual name",
+        "status": "pass",
+        "detail": "Mocked 404 after real recognition. Switching confirmed state did not submit another image."
+      },
+      {
+        "check": "None of these and Retake",
+        "status": "pass",
+        "detail": "Unidentified state and native file picker reset worked."
+      },
+      {
+        "check": "Twenty localized guide openings",
+        "status": "pass",
+        "detail": "All ten records rendered in both languages with exact scientific names, visible care data and reference links."
+      },
+      {
+        "check": "Signed-in Add to My Plants and navigation",
+        "status": "pass",
+        "detail": "Explicitly created a verified Ficus lyrata pot with no cover. Existing links remained usable."
+      }
+    ],
+    "disabled_checks": [
+      {
+        "check": "Disabled manual guide fallback",
+        "status": "pass",
+        "detail": "Original backend environment and ten guides remained usable, with no recognition POST."
+      }
+    ],
+    "database": {
+      "disposable_accounts": 1,
+      "explicitly_created_pots": 1,
+      "plant_species_rows": 10,
+      "confirmed_pot_species": "Ficus lyrata",
+      "recognition_photo_used_as_cover": false,
+      "media_files": 0,
+      "temporary_upload_files": 0,
+      "lab_files_and_port_8766_blocked_for_enabled_backend": true,
+      "disposable_database_removed": true
+    }
+  },
+  "integrity": {
+    "unchanged_paths": [
+      "improve.md",
+      "backend/.env",
+      "backend/recognition/artifacts/best_model.safetensors",
+      "backend/recognition/artifacts/metadata.json",
+      "backend/recognition/artifacts/species.json",
+      "backend/requirements-lock.txt",
+      "backend/requirements-recognition-lock-macos-arm64.txt",
+      "pnpm-lock.yaml",
+      "plant-nursery/pnpm-lock.yaml"
+    ],
+    "lab_inventory_entries": 92167,
+    "baseline_environment_entries": 10188,
+    "media_unchanged": true,
+    "model_sha256": "7fd1bdc3ee6609160c148d9a246e408904696302ab012510f1d5e23fd42ae81b",
+    "main": "6144e78750f05fff84c9cfbd7d9296594d526478"
+  },
+  "local_evidence": {
+    "directory": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d",
+    "screenshots": [
+      "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/01-chinese-recognition.png",
+      "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/02-english-recognition.png",
+      "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/03-new-jade-care-guide.png",
+      "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/04-updated-guide-catalog.png",
+      "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/05-confirmed-fiddle-leaf-guide.png"
+    ],
+    "frontend-lint.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/frontend-lint.log",
+    "frontend-build.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/frontend-build.log",
+    "backend-enabled.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/backend-enabled.log",
+    "backend-disabled.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/backend-disabled.log",
+    "launcher-tests.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/launcher-tests.log",
+    "launcher-overrides.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/launcher-overrides.log",
+    "migration-drift.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/migration-drift.log",
+    "browser-enabled.json": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/browser-enabled.json",
+    "browser-disabled.json": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/browser-disabled.json",
+    "browser-enabled.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/browser-enabled.log",
+    "browser-disabled.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/browser-disabled.log",
+    "browser-runner.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/browser-runner.log",
+    "django-enabled.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/django-enabled.log",
+    "django-disabled.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/django-disabled.log",
+    "vite.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/vite.log",
+    "live-catalog-update.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/live-catalog-update.log",
+    "live-catalog-final.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/live-catalog-final.log",
+    "disposable-catalog.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/disposable-catalog.log",
+    "live-db-comparison.json": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/live-db-comparison.json",
+    "disposable-db-comparison.json": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/disposable-db-comparison.json",
+    "integrity-results.json": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/integrity-results.json",
+    "integrity.log": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/integrity.log",
+    "disposable-state.json": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/disposable-state.json",
+    "browser.cjs": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/browser.cjs",
+    "browser_runner.py": "/Users/qiweiliang/Documents/GitHub/plantpal/.verification/phase9d/browser_runner.py"
+  }
+}

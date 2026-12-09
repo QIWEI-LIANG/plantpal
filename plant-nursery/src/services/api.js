@@ -33,6 +33,7 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
       signal: controller.signal,
       headers: {
         Accept: 'application/json',
+        'X-PlantPal-Timezone': Intl.DateTimeFormat().resolvedOptions().timeZone,
         ...(body !== undefined &&
           !isFormData && { 'Content-Type': 'application/json' }),
         ...(!['GET', 'HEAD'].includes(method) && {
@@ -51,8 +52,8 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
         data?.error || {
           code: 'server_error',
           message: {
-            zh: '服务器暂时不可用，请确认 Django 已启动后重试。',
-            en: 'Server unavailable. Check that Django is running and retry.',
+            zh: '服务器暂时不可用，请稍后重试。',
+            en: 'Server unavailable. Please try again shortly.',
           },
         },
       )
@@ -60,20 +61,30 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
         window.dispatchEvent(new Event('plantpal:session-expired'))
       throw error
     }
-    return data
+    return normalizePlants(data)
   } catch (error) {
     if (error instanceof ApiError || signal?.aborted) throw error
     throw new ApiError(0, {
       code: 'network_error',
       message: {
-        zh: '请求超时或网络不可用，请检查后端并重试。',
-        en: 'Request timed out or network unavailable. Check the backend and retry.',
+        zh: '请求超时或网络不可用，请检查连接后重试。',
+        en: 'Request timed out or network unavailable. Check your connection and retry.',
       },
     })
   } finally {
     window.clearTimeout(timer)
     signal?.removeEventListener('abort', cancel)
   }
+}
+
+export function getRecognitionCapability(signal) {
+  return api('/recognition/', { signal })
+}
+
+export function recognizeImage(image, signal) {
+  const body = new FormData()
+  body.set('image', image)
+  return api('/recognition/', { method: 'POST', body, signal })
 }
 
 export async function apiList(path, options) {
@@ -98,4 +109,17 @@ export function errorMessage(error, language) {
     .filter((value) => typeof value === 'string')
     .join(' ')
   return details ? message + ' ' + details : message
+}
+
+function normalizePlants(data) {
+  if (Array.isArray(data)) return data.map(normalizePlants)
+  if (!data || typeof data !== 'object') return data
+  if ('species' in data && data.nickname && !data.species) {
+    data.species = { id: null, name: { zh: data.custom_species || '自定义 / 未知植物', en: data.custom_species || 'Custom / unknown plant' },
+      scientific: data.custom_species || '', type: 'split', color: '#e6ede2',
+      check: { zh: data.owner_notes || '观察土壤和叶片；不确定时先咨询主人或可靠的植物资料。', en: data.owner_notes || 'Observe soil and leaves. If unsure, consult the owner or a reliable plant reference.' } }
+    data.is_custom = true
+  }
+  for (const key of ['results', 'plant']) if (data[key]) data[key] = normalizePlants(data[key])
+  return data
 }

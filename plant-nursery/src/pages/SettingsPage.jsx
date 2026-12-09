@@ -47,8 +47,8 @@ export default function SettingsPage({
       setFeedback('')
       setFeedbackMessage(
         t(
-          '反馈已保存，管理员可以在后台查看。',
-          'Feedback saved. The administrator can read it in Django Admin.',
+          '反馈已保存，我们会查看你的建议。',
+          'Feedback saved. Your suggestion is available for review.',
         ),
       )
     }
@@ -166,14 +166,14 @@ export default function SettingsPage({
           <h3>Plant Pal</h3>
           <p className="muted">
             {t(
-              '植物、记录和授权保存到数据库。切换账号不会共享个人数据。',
-              'Plants, care records and access grants are stored in the database. Accounts keep separate data.',
+              '植物、记录和授权会保存。切换账号不会共享个人数据。',
+              'Plants, care records and access grants are saved. Accounts keep separate data.',
             )}
           </p>
           <p className="small-print">
             {t(
-              '语言偏好保存在浏览器；图片仅本地预览。植物识别待接入，提醒仅在网页内显示。',
-              'Language preferences stay in the browser; images are previewed locally. Identification is not connected. Reminders are in-page only.',
+              '语言偏好保存在浏览器。仅当识别已启用且你点击“识别植物”时，照片才会提交给本地 AI。提醒仅在应用内显示。',
+              'Language preferences stay in the browser. Photos go to local AI only when recognition is enabled and you start it. Reminders appear in the app.',
             )}
           </p>
         </div>

@@ -1,11 +1,13 @@
+import { useState } from 'react'
+import Modal from './Modal'
 import Icon from './Icon'
 
 const navigation = [
   { id: 'home', icon: 'home', zh: '我的花园', en: 'Overview' },
   { id: 'plants', icon: 'plant', zh: '我的植物', en: 'My plants' },
-  { id: 'reminders', icon: 'bell', zh: '养护提醒', en: 'Care reminders' },
+  { id: 'reminders', icon: 'bell', zh: '养护提醒', en: 'Care tasks' },
   { id: 'guides', icon: 'book', zh: '养护指南', en: 'Plant guides' },
-  { id: 'identify', icon: 'scan', zh: '查找 / 识别', en: 'Find / identify' },
+  { id: 'identify', icon: 'scan', zh: '识别植物', en: 'Identify plants' },
   { id: 'friends', icon: 'friends', zh: '我的好友', en: 'My friends' },
   { id: 'forum', icon: 'forum', zh: '养护论坛', en: 'Community' },
   { id: 'notifications', icon: 'mail', zh: '站内提醒', en: 'Inbox' },
@@ -24,6 +26,9 @@ export default function AppLayout({
   view,
   onViewChange,
 }) {
+  const [moreOpen, setMoreOpen] = useState(false)
+  const primaryIds = ['home', 'plants', 'identify', 'reminders']
+  const secondary = [...navigation.filter(item => !primaryIds.includes(item.id)), { id: 'settings', icon: 'settings', zh: '设置', en: 'Settings' }]
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">
@@ -96,6 +101,11 @@ export default function AppLayout({
           </p>
         </div>
       </aside>
+      <nav className="mobile-nav" aria-label={t('快捷导航', 'Quick navigation')}>
+        {primaryIds.map(id => { const item = navigation.find(item => item.id === id); return <button key={id} aria-current={page === id ? 'page' : undefined} onClick={() => onNavigate(id)}><Icon name={item.icon} /><span>{t(item.zh, item.en)}</span></button> })}
+        <button aria-haspopup="dialog" aria-expanded={moreOpen} aria-current={secondary.some(item => item.id === page) ? 'page' : undefined} onClick={() => setMoreOpen(true)}><Icon name="settings" /><span>{t('更多', 'More')}</span></button>
+      </nav>
+      {moreOpen && <Modal title={t('更多功能', 'More destinations')} t={t} onClose={() => setMoreOpen(false)} className="compact-dialog"><nav className="more-navigation" aria-label={t('更多导航', 'More navigation')}>{secondary.map(item => <button className="button secondary" key={item.id} aria-current={page === item.id ? 'page' : undefined} onClick={() => { setMoreOpen(false); onNavigate(item.id) }}><Icon name={item.icon} />{t(item.zh, item.en)}</button>)}</nav></Modal>}
       <div className="workspace">
         <header className="topbar">
           <div className="breadcrumb">
@@ -140,10 +150,10 @@ export default function AppLayout({
             <button
               className="icon-button notification-button"
               onClick={() => onNavigate('notifications')}
-              aria-label={t('打开站内提醒', 'Open inbox')}
+              aria-label={`${t('打开站内提醒', 'Open inbox')} (${unreadCount})`}
             >
               <Icon name="bell" />
-              {unreadCount > 0 && <i />}
+              {unreadCount > 0 && <span className="notification-count" aria-hidden="true">{unreadCount}</span>}
             </button>
             <button
               className="profile-button"

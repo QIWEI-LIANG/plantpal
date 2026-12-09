@@ -1,4 +1,9 @@
 import { useEffect, useState } from 'react'
+import useNavigation, { navigate } from './hooks/useNavigation'
+import useApiResource from './hooks/useApiResource'
+import Modal from './components/Modal'
+import PlantForm from './components/PlantForm'
+import { formatTime } from './data/formatters'
 import AppLayout from './components/AppLayout'
 import AsyncState from './components/AsyncState'
 import PlantDetails from './components/PlantDetails'
@@ -43,47 +48,40 @@ export default function App() {
 
 function PlantPalWorkspace({ session, language, setLanguage }) {
   const { user } = session
-  const [page, setPage] = useState('home')
-  const [view, setView] = useState('owner')
-  const [plantId, setPlantId] = useState(null)
-  const [species, setSpecies] = useState(null)
+  const route = useNavigation()
+  const { page, view, plant: plantId } = route
+  const guide = useApiResource(route.guide ? '/species/' + route.guide + '/' : null)
+  const species = guide.data
+  const setPage = (value, section = null) => navigate({ page: value, section, plant: null, guide: null, add: null })
+  const setView = value => navigate({ view: value })
+  const setPlantId = value => navigate({ plant: value })
+  const setSpecies = value => navigate({ guide: value?.id || null })
   const [reminderPlant, setReminderPlant] = useState(null)
   const [toast, setToast] = useState('')
+  const [historyState, setHistoryState] = useState({ expanded: false, search: '', date: '' })
+  const [addOpen, setAddOpen] = useState(false)
   const data = usePlantData(user, view)
   const t = (zh, en) => (language === 'zh' ? zh : en)
-  const duePlants = data.plants.filter(
-    (plant) => plant.check_status !== 'scheduled',
-  )
+  const duePlants = data.plants.filter(plant => plant.check_status !== 'scheduled').sort((a, b) => new Date(a.next_check_at) - new Date(b.next_check_at))
 
   useEffect(() => {
     if (!toast) return
-    const timer = window.setTimeout(() => setToast(''), 5000)
+    const timer = window.setTimeout(() => setToast(''), 12000)
     return () => window.clearTimeout(timer)
   }, [toast])
 
   function openCare(plant) {
-    setPlantId(null)
     setReminderPlant(plant)
   }
 
-  async function recordCare(plant, outcome, observation, confirmed) {
-    await api('/plants/' + plant.id + '/care/', {
+  async function recordCare(plant, outcome, observation, confirmed, request_id, notes) {
+    const result = await api('/plants/' + plant.id + '/care/', {
       method: 'POST',
-      body: { outcome, observation, confirmed },
+      body: { outcome, observation, confirmed, request_id, notes },
     })
     data.refresh()
     setReminderPlant(null)
-    setToast(
-      outcome === 'later'
-        ? t(
-            '已保存记录，2 小时后再检查。',
-            'Care saved. Check again in 2 hours.',
-          )
-        : t(
-            '已保存记录，24 小时后再检查。',
-            'Care saved. Check again in 24 hours.',
-          ),
-    )
+    setToast((result.log.undone_at ? t('此记录已撤销，未重复记录。下次检查：', 'This record was undone; no duplicate was added. Next check: ') : t('养护已记录。下次检查：', 'Care recorded. Next check: ')) + formatTime(result.plant.next_check_at, language))
   }
 
   const shared = {
@@ -92,6 +90,7 @@ function PlantPalWorkspace({ session, language, setLanguage }) {
     user,
     view,
     myPlants: data.plants,
+    historyState, setHistoryState,
     duePlants,
     summary: data.summary,
     history: data.history,
@@ -99,11 +98,12 @@ function PlantPalWorkspace({ session, language, setLanguage }) {
     onSpecies: setSpecies,
     onCare: openCare,
     onNavigate: setPage,
+    onCustom: () => setAddOpen(true),
     notify: setToast,
     refresh: data.refresh,
   }
   const isPublic = ['guides', 'identify'].includes(page)
-  const isCore = ['home', 'plants', 'reminders'].includes(page)
+  const isCore = ['home', 'plants', 'reminders', 'auth'].includes(page)
   let content
   if (!isPublic && (session.loading || session.error)) {
     content = (
@@ -120,7 +120,10 @@ function PlantPalWorkspace({ session, language, setLanguage }) {
       <AuthPage
         t={t}
         language={language}
-        onAuthenticated={session.setUser}
+        onAuthenticated={profile => {
+          navigate({ page: route.guide ? 'guides' : route.custom ? 'plants' : page === 'auth' ? 'home' : page }, true)
+          session.setUser(profile)
+        }}
         onNavigate={setPage}
       />
     )
@@ -143,7 +146,7 @@ function PlantPalWorkspace({ session, language, setLanguage }) {
         content = <GuidesPage {...shared} />
         break
       case 'reminders':
-        content = <RemindersPage {...shared} scope={data.scope} />
+        content = <RemindersPage {...shared} scope={data.scope} section={route.section} />
         break
       case 'identify':
         content = <IdentifyPage {...shared} />
@@ -162,7 +165,7 @@ function PlantPalWorkspace({ session, language, setLanguage }) {
           <SettingsPage
             {...shared}
             onProfile={session.setUser}
-            onLoggedOut={() => session.setUser(null)}
+            onLoggedOut={() => { navigate({ page: 'home', plant: null, guide: null, add: null, view: 'owner' }, true); session.setUser(null) }}
           />
         )
         break
@@ -188,17 +191,20 @@ function PlantPalWorkspace({ session, language, setLanguage }) {
       }}
     >
       {content}
-      {species && (
+      {addOpen && <Modal title={t('添加植物', 'Add a plant')} t={t} onClose={() => setAddOpen(false)} className="compact-dialog"><div className="creation-choices"><button className="button primary" onClick={() => { setAddOpen(false); setPage('identify') }}>{t('从照片识别', 'Identify from a photo')}</button><button className="button secondary" onClick={() => { setAddOpen(false); setPage('guides') }}>{t('选择目录品种', 'Choose from the catalog')}</button><button className="button secondary" onClick={() => { setAddOpen(false); navigate({ page: user ? 'plants' : 'auth', add: 'custom', guide: null, plant: null }) }}>{t('手动添加', 'Add manually')}</button><p className="small-print">{t('照片识别仅覆盖10种植物；手动添加不受识别范围限制。', 'Photo recognition covers ten species. Manual plant management is not limited to those species.')}</p></div></Modal>}
+      {route.guide && page !== 'auth' && (guide.loading || guide.error) && <Modal title={t('养护指南', 'Care guide')} t={t} onClose={() => setSpecies(null)}><AsyncState {...guide} onRetry={guide.reload} t={t} language={language} /><button className="button secondary" onClick={() => setSpecies(null)}>{t('返回', 'Go back')}</button></Modal>}
+      {route.custom && user && <Modal title={t('手动添加植物', 'Add a plant manually')} t={t} onClose={() => navigate({ add: null })}><PlantForm allowSpecies t={t} language={language} submitLabel={t('添加植物', 'Add plant')} onSubmit={body => api('/plants/', { method: 'POST', body })} onSuccess={() => { navigate({ page: 'plants', add: null, view: 'owner' }); data.refresh() }} /></Modal>}
+      {species && page !== 'auth' && (
         <SpeciesDetails
           key={species.id}
           species={species}
+          readOnly={Boolean(plantId)}
           user={user}
           t={t}
           language={language}
           onClose={() => setSpecies(null)}
           onLogin={() => {
-            setSpecies(null)
-            setPage('home')
+            navigate({ page: 'auth' })
           }}
           onCreated={() => {
             setSpecies(null)
@@ -207,8 +213,8 @@ function PlantPalWorkspace({ session, language, setLanguage }) {
             data.refresh()
             setToast(
               t(
-                '已添加一盆植物，资料保存到了数据库。',
-                'Plant added and saved to the database.',
+                '已添加植物。',
+                'Plant added.',
               ),
             )
           }}
@@ -222,6 +228,8 @@ function PlantPalWorkspace({ session, language, setLanguage }) {
           language={language}
           onClose={() => setPlantId(null)}
           onCare={openCare}
+          onGuide={setSpecies}
+          onNavigate={setPage}
           onChanged={data.refresh}
           onDeleted={() => {
             setPlantId(null)
@@ -245,9 +253,10 @@ function PlantPalWorkspace({ session, language, setLanguage }) {
         />
       )}
       {toast && (
-        <div className="toast" role="status">
+        <div className="toast" role="status" aria-live="polite" aria-atomic="true">
           <span className="toast-check">✓</span>
-          {toast}
+          <span>{toast}</span>
+          <button className="text-button" onClick={() => { setToast(''); setPage('reminders') }}>{t('查看记录 / 撤销', 'History / undo')}</button>
           <button
             className="icon-button"
             onClick={() => setToast('')}

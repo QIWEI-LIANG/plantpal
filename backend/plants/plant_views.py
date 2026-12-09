@@ -1,4 +1,4 @@
-from django.db.models import Q
+from django.db.models import Q, Exists, OuterRef, Case, When, Prefetch
 from django.db import transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from config.errors import BusinessError
-from .models import UserPlant
+from .models import UserPlant, PlantAccess
 from .permissions import scoped_plants, accessible_plants
 from .serializers import PlantReadSerializer, PlantWriteSerializer
 
@@ -25,7 +25,18 @@ class PlantListView(generics.ListCreateAPIView):
         query = self.request.query_params.get("search", "").strip()
         if query:
             queryset = queryset.filter(Q(nickname__icontains=query) | Q(location__icontains=query) | Q(species__name__zh__icontains=query) | Q(species__name__en__icontains=query))
-        return queryset
+        # Plant access is the authority; friendship is required when granting,
+        # but is not a second permission gate for an already active grant.
+        grants = PlantAccess.objects.filter(plant_id=OuterRef('pk'), active=True)
+        return queryset.annotate(_can_remind_friend=Case(
+            When(owner=self.request.user, then=Exists(grants)),
+            default=Exists(grants.filter(caretaker=self.request.user)),
+        )).prefetch_related(Prefetch(
+            'accesses',
+            queryset=PlantAccess.objects.filter(active=True, plant__owner=self.request.user)
+                .select_related('caretaker').order_by('id'),
+            to_attr='_shared_accesses',
+        ))
 
     def create(self, request, *args, **kwargs):
         serializer = PlantWriteSerializer(data=request.data)

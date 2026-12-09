@@ -63,5 +63,5 @@ class PlantTests(TestCase):
             call_command("seed_plants", stdout=StringIO())
         self.species.refresh_from_db()
         self.assertEqual(self.species.scientific, "Edited by admin")
-        self.assertEqual(PlantSpecies.objects.count(), 6)
+        self.assertEqual(PlantSpecies.objects.count(), 10)
         self.assertEqual(UserPlant.objects.count(), 0)

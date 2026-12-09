@@ -6,7 +6,7 @@ import AsyncState from '../components/AsyncState'
 import Icon from '../components/Icon'
 import useApiResource from '../hooks/useApiResource'
 
-export default function GuidesPage({ t, language, onSpecies, onNavigate }) {
+export default function GuidesPage({ t, language, onSpecies, onNavigate, onCustom }) {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
   const resource = useApiResource(
@@ -19,6 +19,7 @@ export default function GuidesPage({ t, language, onSpecies, onNavigate }) {
   return (
     <>
       <PageHeading
+        action={<button className="button primary" onClick={onCustom}>{t('添加植物', 'Add a plant')}</button>}
         eyebrow="A LITTLE KNOW-HOW"
         title={t('养护指南', 'Plant guides')}
         description={t(
@@ -94,8 +95,8 @@ export default function GuidesPage({ t, language, onSpecies, onNavigate }) {
           <h3>{t('没有找到匹配的品种', 'No matching species')}</h3>
           <p>
             {t(
-              '试试其他名称或清除筛选；首次运行请初始化品种数据。',
-              'Try another name or clear the filters. Seed species data on first setup.',
+              '试试其他名称或清除筛选，也可以手动添加自定义植物。',
+              'Try another name, clear filters, or add a custom plant manually.',
             )}
           </p>
           <button
@@ -115,8 +116,8 @@ export default function GuidesPage({ t, language, onSpecies, onNavigate }) {
           <h3>{t('只有照片，没有名字？', 'A photo, but no name?')}</h3>
           <p>
             {t(
-              '植物识别待接入，目前可以预览图片并手动选品种。',
-              'Identification is coming later. Preview a photo and choose a species manually.',
+              '预览照片。启用识别后，本地 AI 会给出三个品种建议，由你确认。',
+              'Preview a photo. When recognition is enabled, local AI suggests three species for you to review.',
             )}
           </p>
         </div>

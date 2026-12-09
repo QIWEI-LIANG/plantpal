@@ -1,0 +1,32 @@
+{
+  "acquired_at": "2026-12-03T21:39:09+08:00",
+  "actual_bytes": 10241912,
+  "architecture": "MobileNetV3-Small 1.0x",
+  "artifact_kind": "pretrained-initializer-only",
+  "candidate_id": "timm/mobilenetv3_small_100.lamb_in1k",
+  "checkpoint_format": "safetensors",
+  "checkpoint_url": "https://huggingface.co/timm/mobilenetv3_small_100.lamb_in1k/resolve/76b303ec28c466e9df37f4745dfb7aef20ab87ae/model.safetensors",
+  "decision": "Recommend comparator",
+  "evidence_sha256": {
+    "Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "README.md": "a81cd08cb434330c0bd1c4f6da1d0c01029cca306e99edd47a4ccf60f6ab8134",
+    "config.json": "07194b4b5f5140b0d1d1b80c49b6568b726c6e2f88858340cb7618061816b6e8",
+    "publisher_metadata.json": "2e58e4cd36f8e0eeaab7b52e46c479cab08c62886dcdfa4f5f1cddc06e3419a4",
+    "weight_license_evidence.html": "852a81e89ae077e4a695d1eccba19cc3c37cfecfeeb4bf098f11adcb6826d225"
+  },
+  "implementation_fit": "Same architecture family; timm backend needed; not a verified TorchVision state-dict drop-in",
+  "license_scope_assessment": "Publisher pretrained-weight table explicitly licenses named weight variant; local educational use aligns with ImageNet database terms",
+  "local_sha256": "46d2c063b18125884c48937afa4c49e18128869e52e8db96df48bf0a4d7ff697",
+  "mps_compatibility": "Unverified for exact timm model; PyTorch MPS available",
+  "pinned_revision": "76b303ec28c466e9df37f4745dfb7aef20ab87ae",
+  "preprocessing": "RGB 224; bicubic; ImageNet mean/std; center crop 0.875 after 256 resize",
+  "provider_reported_bytes": "10241912",
+  "provider_reported_sha256": "46d2c063b18125884c48937afa4c49e18128869e52e8db96df48bf0a4d7ff697",
+  "publisher": "timm / Hugging Face",
+  "remaining_uncertainty": "Downloaded hash and local MPS smoke unverified; downstream distribution not assessed",
+  "role": "comparator",
+  "source_url": "https://huggingface.co/timm/mobilenetv3_small_100.lamb_in1k",
+  "training_data_provenance": "ImageNet-1K; timm LAMB-based recipe",
+  "weight_license": "Apache-2.0",
+  "weight_license_evidence_url": "https://huggingface.co/docs/timm/v1.0.31/models/mobilenetv3#pretrained-weights"
+}

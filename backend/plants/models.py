@@ -31,7 +31,10 @@ class UserPlant(models.Model):
     # 品种是共享知识；每盆植物都有独立 UUID，不能用 species_id 充当盆栽 ID。
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="plants")
-    species = models.ForeignKey(PlantSpecies, on_delete=models.PROTECT, related_name="plants")
+    species = models.ForeignKey(PlantSpecies, on_delete=models.PROTECT, related_name="plants", null=True, blank=True)
+    custom_species = models.CharField(max_length=150, blank=True)
+    check_interval_hours = models.PositiveIntegerField(null=True, blank=True)
+    schedule_override = models.BooleanField(default=False)
     nickname = models.CharField(max_length=80)
     location = models.CharField(max_length=120)
     owner_notes = models.TextField(blank=True, max_length=600)
@@ -64,6 +67,16 @@ class CareLog(models.Model):
     observation = models.CharField(max_length=10, choices=OBSERVATIONS)
     outcome = models.CharField(max_length=10, choices=OUTCOMES)
     timestamp = models.DateTimeField(default=timezone.now, editable=False)
+    notes = models.TextField(blank=True, default="", max_length=500)
+    request_id = models.UUIDField(null=True, blank=True, unique=True)
+    previous_check_at = models.DateTimeField(null=True, blank=True)
+    scheduled_check_at = models.DateTimeField(null=True, blank=True)
+    previous_override = models.BooleanField(default=False)
+    undone_at = models.DateTimeField(null=True, blank=True)
+    undone_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="undone_care_logs")
+
+    hidden_at = models.DateTimeField(null=True, blank=True)
+    hidden_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="hidden_care_logs")
 
     class Meta:
         ordering = ["-timestamp", "-id"]
